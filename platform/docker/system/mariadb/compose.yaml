@@ -1,0 +1,18 @@
+services:
+  mariadb:
+    image: mariadb:11
+    container_name: pleskito-mariadb
+    restart: unless-stopped
+
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+
+    volumes:
+      - /srv/pleskito/databases/mariadb:/var/lib/mysql
+
+    networks:
+      - pleskito
+
+networks:
+  pleskito:
+    name: pleskito-net
