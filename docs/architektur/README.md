@@ -17,9 +17,6 @@ Die Karten beschreiben das vereinbarte Zielbild.
 - [ADR-009 · Applikationsmodell und Persistenz](ADR-009-applikationsmodell.md)
 - [ADR-010 · Konfiguration und Secrets](ADR-010-konfiguration-und-secrets.md)
 - [ADR-011 · Eine Next.js-Verwaltungsapp](ADR-011-nextjs-verwaltungsapp.md)
-
-## Vorschläge
-
 - [ADR-012 · Authentisierung der Verwaltung](ADR-012-authentisierung.md)
 
 ## Offene Entscheide
