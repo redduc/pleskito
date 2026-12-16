@@ -1,6 +1,6 @@
 # ADR-012 · Authentisierung der Verwaltung
 
-**Status** Vorschlag
+**Status** Vereinbartes Zielbild · 16. Dezember 2026
 
 ## Anmeldung
 
