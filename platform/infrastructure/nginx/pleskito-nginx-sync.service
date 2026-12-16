@@ -1,7 +1,0 @@
-[Unit]
-Description=Pleskito Nginx Configuration Sync
-After=nginx.service
-
-[Service]
-Type=oneshot
-ExecStart=/usr/local/bin/pleskito-nginx-sync
