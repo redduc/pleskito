@@ -2,12 +2,13 @@
 set -euo pipefail
 # Gemeinsame SSH-Argumente vor dem ersten Remote-Aufruf laden.
 source "$(dirname "$0")/ssh-args.bash"
+source "$(dirname "$0")/domain.bash"
 cd "$(dirname "$0")/../admin"
 # Nur die versionierten Build-Eingaben des aktuellen Grundgerüsts übertragen.
 image=$(COPYFILE_DISABLE=1 tar -cf - Dockerfile package.json package-lock.json tsconfig.json app |
     ssh "${ssh_args[@]}" 'sudo -n docker buildx build --builder default --load -q -t pleskito-admin:candidate -')
 [[ $image =~ ^sha256:[a-f0-9]{64}$ ]] || { echo 'Ungültige Image-ID' >&2; exit 1; }
-ssh "${ssh_args[@]}" "sudo -n bash -se -- $image" <<'REMOTE'
+ssh "${ssh_args[@]}" "sudo -n bash -se -- $image $domain" <<'REMOTE'
 set -uo pipefail
 exec 9>/run/lock/pleskito-deploy.lock
 flock -n 9 || { echo 'Deployment läuft bereits.' >&2; exit 1; }
@@ -39,7 +40,7 @@ rollback() {
 trap rollback EXIT
 if $had_old; then docker stop "$previous"; fi
 docker run -d --name "$name" --label pleskito.role=admin --restart unless-stopped \
-    --network pleskito-management --group-add "$socket_group" \
+    --env "PLESKITO_DOMAIN=$2" --network pleskito-management --group-add "$socket_group" \
     --mount type=bind,source=/var/run/docker.sock,target=/var/run/docker.sock \
     -p 127.0.0.1:3000:3000 "$image"
 for attempt in {1..30}; do

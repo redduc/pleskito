@@ -42,3 +42,13 @@ Bei einer älteren Installation ohne Buildx zuerst setup-vm.sh erneut ausführen
 Für grosse Images kann das Zeitlimit von Nginx ablaufen. Vor einem erneuten Versuch aktualisieren. Der Pull kann im Hintergrund weiterlaufen.
 
 Für den lokalen API-Test im Verzeichnis admin nach npm ci und npm run build den Befehl `node --test tests/containers.mjs` ausführen. Er startet Next.js mit einer simulierten Docker-API.
+
+## HTTP-Routing für Webanwendungen
+
+Für diese Version einmal das Setup wiederholen, anschliessend deployen und prüfen. Setup ersetzt die von Pleskito verwaltete Nginx-Datei. Die Basisdomain steht in `scripts/domain.bash`. Der DNS-Eintrag `*.pleskito.clip.ch` muss auf die VM zeigen und TCP-Port 80 erreichbar sein. Der Eintrag für die Basisdomain allein reicht nicht.
+
+- «Intern» ist voreingestellt. Bestehende Container bleiben intern. Die Auswahl gilt beim Erstellen.
+- Für den ersten Test `web-test` mit `nginx:alpine`, Port 80 und «Öffentlich · HTTP» starten. Unter `http://web-test.pleskito.clip.ch/` sollte die Nginx-Startseite erscheinen. Nur für Tests ohne vertrauliche Daten verwenden. HTTPS folgt separat.
+- Nach dem Stoppen muss dieselbe Adresse HTTP 404 liefern. Nach dem Start soll die Seite wieder erscheinen. Nach dem Löschen bleibt keine Route zurück. Die Verwaltung bleibt hinter dem SSH-Tunnel.
+
+Nginx fragt vor jeder Weiterleitung über einen internen Subrequest die Next.js-Route /api/routing ab. Nur für genau einen laufenden, verwalteten Container mit passendem Host-Label liefert sie den aktuellen TCP-Port auf 127.0.0.1. Die Basisdomain und admin sind reserviert. Es gibt keine Konfigurationsdateien pro App. Ein Portwechsel erfordert keinen Reload. Dafür sind öffentliche Apps während eines Ausfalls der Verwaltung oder der Docker-API nicht erreichbar. Der Check HTTP-Routing prüft die reservierte Adresse direkt auf der VM, unabhängig vom externen DNS.

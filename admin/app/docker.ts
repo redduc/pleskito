@@ -9,6 +9,11 @@ export class Problem extends Error {
   }
 }
 
+const domain = process.env.PLESKITO_DOMAIN
+function publicName(name: string) {
+  return /^[a-z](?:[a-z0-9-]{0,38}[a-z0-9])?$/.test(name) && name !== 'admin'
+}
+
 const label = 'pleskito.role'
 const prefix = '/pleskito-app-'
 type Container = {
@@ -18,7 +23,12 @@ type Container = {
   Image: string
   State: string
   Status: string
-  Ports: { IP?: string; PublicPort?: number; PrivatePort: number }[]
+  Ports: {
+    IP?: string
+    PublicPort?: number
+    PrivatePort: number
+    Type: string
+  }[]
 }
 
 async function engine(path: string, method = 'GET', body?: object) {
@@ -71,11 +81,19 @@ export async function list() {
   return data.flatMap((c) => {
     const name = c.Names.find((n) => n.startsWith(prefix))
     if (!name || c.Labels?.[label] !== 'app') return []
-    const port = c.Ports.find((p) => p.IP === '127.0.0.1')
+    const shortName = name.slice(prefix.length)
+    const host =
+      domain &&
+      publicName(shortName) &&
+      c.Labels['pleskito.public-host'] === shortName + '.' + domain
+        ? shortName + '.' + domain
+        : null
+    const port = c.Ports.find((p) => p.IP === '127.0.0.1' && p.Type === 'tcp')
     return [
       {
         id: c.Id,
-        name: name.slice(prefix.length),
+        name: shortName,
+        host,
         image: c.Image,
         state: c.State,
         status: c.Status,
@@ -128,6 +146,17 @@ export async function execute(input: Record<string, unknown>) {
       throw new Problem('Container-Port muss zwischen 1 und 65535 liegen.')
     if ((await list()).some((c) => c.name === name))
       throw new Problem('Name bereits vergeben.', 409)
+    const publish = input.visibility === 'public'
+    if (
+      input.visibility !== undefined &&
+      !publish &&
+      input.visibility !== 'internal'
+    )
+      throw new Problem('Ungültige Sichtbarkeit.')
+    if (publish && (!domain || !publicName(name)))
+      throw new Problem(
+        'Basisdomain fehlt, Name endet mit Bindestrich oder admin ist reserviert.',
+      )
     const [repo, tag = 'latest'] = image.split(':')
     const query = new URLSearchParams({ fromImage: repo, tag })
     const pull = await engine('/images/create?' + query, 'POST')
@@ -142,7 +171,10 @@ export async function execute(input: Record<string, unknown>) {
       'POST',
       {
         Image: repo + ':' + tag,
-        Labels: { [label]: 'app' },
+        Labels: {
+          [label]: 'app',
+          'pleskito.public-host': publish ? name + '.' + domain : '',
+        },
         ExposedPorts: { [tcp]: {} },
         HostConfig: {
           PortBindings: { [tcp]: [{ HostIp: '127.0.0.1', HostPort: '' }] },

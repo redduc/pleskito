@@ -99,6 +99,7 @@ export default function Home() {
           const f = new FormData(e.currentTarget)
           void run('create', undefined, {
             name: f.get('name'),
+            visibility: f.get('visibility'),
             image: f.get('image'),
             port: Number(f.get('port')),
           })
@@ -131,13 +132,20 @@ export default function Home() {
               defaultValue="80"
             />
           </label>
+          <label>
+            Erreichbarkeit
+            <select name="visibility" defaultValue="internal">
+              <option value="internal">Intern</option>
+              <option value="public">Öffentlich · HTTP</option>
+            </select>
+          </label>
           <button className="primary">
             {busy === 'create' ? 'Image wird geladen …' : 'Erstellen & starten'}
           </button>
         </fieldset>
         <p>
-          Nur vertrauenswürdige Images verwenden. Der zugewiesene Port ist nur
-          auf der VM erreichbar.
+          Nur vertrauenswürdige Images verwenden. Öffentliche Apps sind ohne
+          HTTPS erreichbar. Keine vertraulichen Daten übertragen.
         </p>
       </form>
       {error && <p role="alert">{error}</p>}
@@ -158,6 +166,21 @@ export default function Home() {
                 </small>
               </h2>
               <code>{a.image}</code>
+              <p>
+                {!a.host ? (
+                  'Intern'
+                ) : a.state === 'running' && a.port ? (
+                  <a
+                    href={'http://' + a.host}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    http://{a.host} ↗
+                  </a>
+                ) : (
+                  'Öffentlich · ' + a.host + ' (inaktiv)'
+                )}
+              </p>
               {a.port && (
                 <p>
                   127.0.0.1:{a.port} → {a.internal}/tcp

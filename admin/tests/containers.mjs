@@ -1,7 +1,7 @@
 // Run with node --test tests/containers.mjs after npm run build. No real Docker access.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { createServer } from 'node:http'
+import { createServer, get } from 'node:http'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -9,7 +9,9 @@ import { setTimeout as delay } from 'node:timers/promises'
 test('Container API through Next.js', async (t) => {
   const id = 'a'.repeat(64)
   const admin = 'b'.repeat(64)
-  let state, config
+  let state,
+    config,
+    port = 32123
   const engine = createServer(async (req, res) => {
     const path = req.url
     let body = ''
@@ -29,7 +31,14 @@ test('Container API through Next.js', async (t) => {
                   Names: ['/pleskito-app-test'],
                   Labels: config.Labels,
                   State: state,
-                  Ports: [],
+                  Ports: [
+                    {
+                      IP: '127.0.0.1',
+                      Type: 'tcp',
+                      PublicPort: port,
+                      PrivatePort: 80,
+                    },
+                  ],
                 },
               ]
             : []),
@@ -70,7 +79,11 @@ test('Container API through Next.js', async (t) => {
       '0',
     ],
     {
-      env: { ...process.env, MOCK_PORT: String(engine.address().port) },
+      env: {
+        ...process.env,
+        PLESKITO_DOMAIN: 'example.org',
+        MOCK_PORT: String(engine.address().port),
+      },
       stdio: ['ignore', 'pipe', 'inherit'],
     },
   )
@@ -96,6 +109,17 @@ test('Container API through Next.js', async (t) => {
   assert.deepEqual(await list(), [])
   assert.equal((await post('stop', { id: admin })).status, 404)
   assert.equal((await post('start', {}, 'https://example.org')).status, 403)
+  const lookup = (host = 'test.example.org') =>
+    new Promise((resolve, reject) => {
+      get(
+        url + '/api/routing',
+        { headers: { Host: 'localhost', 'X-Pleskito-Host': host } },
+        (res) => {
+          res.resume()
+          resolve([res.statusCode, res.headers['x-pleskito-port']])
+        },
+      ).on('error', reject)
+    })
   const appData = { name: 'test', image: 'nginx:alpine', port: 80 }
   assert.equal(
     (await post('create', { ...appData, image: 'localhost:5000/app' })).status,
@@ -108,9 +132,31 @@ test('Container API through Next.js', async (t) => {
   assert.equal((await post('create', appData)).status, 200)
   assert.equal(config.HostConfig.PortBindings['80/tcp'][0].HostIp, '127.0.0.1')
   assert.equal((await list())[0].state, 'running')
+  assert.deepEqual(await lookup(), [403, undefined])
   assert.equal((await post('delete')).status, 409)
   assert.equal((await (await post('logs')).json()).logs, 'ok')
   for (const action of ['stop', 'start', 'stop', 'delete'])
     assert.equal((await post(action)).status, 200)
   assert.deepEqual(await list(), [])
+
+  assert.equal(
+    (await post('create', { ...appData, name: 'admin', visibility: 'public' }))
+      .status,
+    400,
+  )
+  assert.equal(
+    (await post('create', { ...appData, visibility: 'public' })).status,
+    200,
+  )
+  assert.equal((await list())[0].host, 'test.example.org')
+  assert.deepEqual(await lookup('ghost.example.org'), [403, undefined])
+  assert.deepEqual(await lookup(), [204, '32123'])
+  await post('stop')
+  assert.deepEqual(await lookup(), [403, undefined])
+  port = 32124
+  await post('start')
+  assert.deepEqual(await lookup(), [204, '32124'])
+  await post('stop')
+  await post('delete')
+  assert.deepEqual(await lookup(), [403, undefined])
 })

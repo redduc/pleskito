@@ -71,7 +71,7 @@ fieldset {
   border: 0;
   padding: 16px 0;
   display: grid;
-  grid-template-columns: 1.2fr 2fr 1fr auto;
+  grid-template-columns: 1fr 1.65fr 1fr 1.15fr;
   gap: 12px;
   align-items: end;
 }
@@ -81,6 +81,7 @@ small {
   font-weight: 600;
   font-size: 13px;
 }
+select,
 input,
 button {
   border: 1px solid #c9d5df;
@@ -90,6 +91,7 @@ button {
   padding: 10px 13px;
   min-height: 42px;
 }
+select,
 input {
   display: block;
   width: 100%;
@@ -151,7 +153,7 @@ pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-@media (max-width: 850px) {
+@media (max-width: 980px) {
   fieldset {
     grid-template-columns: 1fr 1fr;
   }
@@ -170,4 +172,12 @@ pre {
   button {
     padding: 8px 10px;
   }
+}
+
+.primary {
+  grid-column: 1/-1;
+  justify-self: end;
+}
+a {
+  color: #006957;
 }

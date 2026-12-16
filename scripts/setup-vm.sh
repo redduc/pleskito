@@ -2,7 +2,8 @@
 set -euo pipefail
 # Gemeinsame SSH-Argumente vor dem ersten Remote-Aufruf laden.
 source "$(dirname "$0")/ssh-args.bash"
-ssh "${ssh_args[@]}" 'sudo -n bash -se' <<'REMOTE'
+source "$(dirname "$0")/domain.bash"
+ssh "${ssh_args[@]}" "sudo -n bash -se -- $domain" <<'REMOTE'
 set -uo pipefail
 source /etc/os-release
 [[ $ID == ubuntu ]] || { echo 'Ubuntu erforderlich' >&2; exit 1; }
@@ -32,7 +33,46 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
     }
 }
+
+server {
+    listen 80;
+    server_name BASE_DOMAIN;
+    return 404;
+}
+
+server {
+    listen 80;
+    server_name *.BASE_DOMAIN;
+
+    # Nur der interne Subrequest fragt den aktuellen Docker-Port ab.
+    location = /_pleskito_lookup {
+        internal;
+        proxy_pass http://127.0.0.1:3000/api/routing;
+        proxy_method GET;
+        proxy_pass_request_body off;
+        proxy_pass_request_headers off;
+        proxy_set_header Content-Length "";
+        proxy_set_header Host localhost;
+        proxy_set_header X-Pleskito-Host $host;
+        proxy_read_timeout 5s;
+    }
+
+    location / {
+        auth_request /_pleskito_lookup;
+        auth_request_set $app_port $upstream_http_x_pleskito_port;
+        error_page 403 =404 @unpublished;
+        proxy_pass http://127.0.0.1:$app_port;
+        proxy_ignore_headers X-Accel-Redirect;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+    location @unpublished { return 404; }
+}
 NGINX
+sed -i "s/BASE_DOMAIN/$1/g" "$site"
 if ! nginx -t || ! systemctl reload nginx; then
     if [[ -f $tmp/previous ]]; then
         cp "$tmp/previous" "$site"
