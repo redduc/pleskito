@@ -12,6 +12,17 @@ ssh -N -L 8080:127.0.0.1:8080 "$VM"
 
 Den Tunnel geöffnet lassen und [Pleskito öffnen](http://127.0.0.1:8080). Mit Ctrl+C schliesst du den Tunnel.
 
+Mit einer eigenen Schlüsseldatei gibst du `-i` vor dem Ziel an. Der Schlüssel bleibt auf dem Mac.
+
+```bash
+VM=ubuntu@deine-vm
+KEY=~/.ssh/pleskito.pem
+./scripts/setup-vm.sh -i "$KEY" "$VM"
+./scripts/deploy-pleskito.sh -i "$KEY" "$VM"
+./scripts/verify-vm.sh -i "$KEY" "$VM"
+ssh -i "$KEY" -N -L 8080:127.0.0.1:8080 "$VM"
+```
+
 ## Was passiert auf der VM?
 
 - Setup installiert Docker, Nginx, PostgreSQL, Certbot und curl. Es legt die Verwaltungsdatenbank `pleskito` an und verwaltet `/etc/nginx/conf.d/pleskito.conf`. Nginx nimmt die Verwaltung lokal auf Port 8080 entgegen. Die Ubuntu-Standardseite kann separat auf Port 80 erreichbar sein.

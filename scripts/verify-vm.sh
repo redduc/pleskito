@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-target=${1:?Aufruf: verify-vm.sh user@host}
-ssh -- "$target" 'sudo -n bash -s' <<'REMOTE'
+# Gemeinsame SSH-Argumente vor dem ersten Remote-Aufruf laden.
+source "$(dirname "$0")/ssh-args.bash"
+ssh "${ssh_args[@]}" 'sudo -n bash -s' <<'REMOTE'
 set -uo pipefail
 failed=0
 check() {

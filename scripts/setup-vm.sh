@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-target=${1:?Aufruf: setup-vm.sh user@host}
-ssh -- "$target" 'sudo -n bash -se' <<'REMOTE'
+# Gemeinsame SSH-Argumente vor dem ersten Remote-Aufruf laden.
+source "$(dirname "$0")/ssh-args.bash"
+ssh "${ssh_args[@]}" 'sudo -n bash -se' <<'REMOTE'
 set -uo pipefail
 source /etc/os-release
 [[ $ID == ubuntu ]] || { echo 'Ubuntu erforderlich' >&2; exit 1; }
