@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+target=${1:?Aufruf: deploy-pleskito.sh user@host}
+cd "$(dirname "$0")/../admin"
+# Nur die versionierten Build-Eingaben des aktuellen Grundgerüsts übertragen.
+image=$(COPYFILE_DISABLE=1 tar -cf - Dockerfile package.json package-lock.json tsconfig.json app |
+    ssh -- "$target" 'sudo -n docker build -q -t pleskito-admin:candidate -')
+[[ $image =~ ^sha256:[a-f0-9]{64}$ ]] || { echo 'Ungültige Image-ID' >&2; exit 1; }
+ssh -- "$target" "sudo -n bash -se -- $image" <<'REMOTE'
+set -uo pipefail
+exec 9>/run/lock/pleskito-deploy.lock
+flock -n 9 || { echo 'Deployment läuft bereits.' >&2; exit 1; }
+name=pleskito-admin
+previous=$name-previous
+image=$1
+if docker container inspect "$previous" >/dev/null 2>&1; then
+    echo "Bitte den vorherigen Container $previous prüfen." >&2
+    exit 1
+fi
+had_old=false
+if docker container inspect "$name" >/dev/null 2>&1; then
+    test "$(docker inspect -f '{{index .Config.Labels "pleskito.role"}}' "$name")" = admin
+    docker rename "$name" "$previous"
+    had_old=true
+fi
+rollback() {
+    if [[ $(docker inspect -f '{{index .Config.Labels "pleskito.role"}}' "$name" 2>/dev/null || true) == admin ]]; then
+        docker rm -f "$name"
+    fi
+    if $had_old; then
+        docker rename "$previous" "$name"
+        docker start "$name"
+    fi
+}
+trap rollback EXIT
+if $had_old; then docker stop "$previous"; fi
+docker run -d --name "$name" --label pleskito.role=admin --restart unless-stopped \
+    -p 127.0.0.1:3000:3000 "$image"
+for attempt in {1..30}; do
+    if curl -fs --max-time 3 http://127.0.0.1:8080/ | grep -i 'pleskito' >/dev/null; then
+        trap - EXIT
+        if $had_old; then docker rm "$previous"; fi
+        echo 'Pleskito antwortet über Nginx.'
+        exit 0
+    fi
+    sleep 1
+done
+echo 'Startprüfung fehlgeschlagen.' >&2
+exit 1
+REMOTE

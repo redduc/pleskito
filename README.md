@@ -2,7 +2,10 @@
 
 Pleskito ist der Arbeitsname einer selbst gehosteten Plattform für Docker-Anwendungen. Betreiber wählen ein fertiges Image und legen fest, ob die App intern bleibt oder unter einer eigenen Adresse erreichbar ist. Bei Bedarf erhält sie ein Volume und eine PostgreSQL-Datenbank.
 
-**Projektstand** – Die Next.js-Verwaltungsapp lässt sich lokal starten. Die Einrichtung auf der VM folgt in Etappe 1.
+**Projektstand** – Die Next.js-Verwaltungsapp lässt sich lokal starten. Die Skripte für die Test-VM sind vorbereitet. Der Test auf einer echten VM steht aus.
+
+- [Interaktive Architekturübersicht](docs/architektur.html) – Die HTML-Datei herunterladen und lokal im Browser öffnen.
+- [VM einrichten, App bereitstellen und prüfen](scripts/README.md)
 
 ## Umsetzung in Etappen
 

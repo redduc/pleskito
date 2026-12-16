@@ -1,3 +1,21 @@
-# Bash-Skripte
+# Pleskito auf einer Test-VM
 
-Hier liegen die Bash-Skripte für Einrichtung, Prüfung und Wartung der Pleskito-VM. Die zugehörige Betriebsdokumentation liegt unter [infrastructure](../infrastructure/).
+Die Skripte laufen vom Mac im Repo-Stamm aus. Vorgesehen ist eine frische Ubuntu-Server-VM (24.04 LTS) mit systemd, Internetzugang, SSH-Schlüssel und einem Benutzer mit passwortlosem sudo. Ein Alias aus der SSH-Konfiguration funktioniert ebenfalls. Die VM braucht Platz und Arbeitsspeicher für den Next.js-Build.
+
+```bash
+VM=ubuntu@deine-vm
+./scripts/setup-vm.sh "$VM"
+./scripts/deploy-pleskito.sh "$VM"
+./scripts/verify-vm.sh "$VM"
+ssh -N -L 8080:127.0.0.1:8080 "$VM"
+```
+
+Den Tunnel geöffnet lassen und [Pleskito öffnen](http://127.0.0.1:8080). Mit Ctrl+C schliesst du den Tunnel.
+
+## Was passiert auf der VM?
+
+- Setup installiert Docker, Nginx, PostgreSQL, Certbot und curl. Es legt die Verwaltungsdatenbank `pleskito` an und verwaltet `/etc/nginx/conf.d/pleskito.conf`. Nginx nimmt die Verwaltung lokal auf Port 8080 entgegen. Die Ubuntu-Standardseite kann separat auf Port 80 erreichbar sein.
+- Deployment überträgt die Build-Dateien aus `admin/` per SSH, baut das Image auf der VM und startet `pleskito-admin` auf dem lokalen Port 3000. Beim Aktualisieren gibt es eine kurze Unterbrechung. Bei fehlgeschlagener Startprüfung versucht das Skript, den vorherigen Container wieder zu starten.
+- Die Prüfung kontrolliert die Dienste, die Datenbank und beide HTTP-Endpunkte. Bei einem Fehler liefert sie Exitcode 1. Alle drei Skripte können erneut ausgeführt werden.
+
+Certbot ist für die spätere HTTPS-Einrichtung vorbereitet. Für die öffentliche Freigabe sind eine Domain, Zertifikate und die [Anmeldung](../docs/architektur/ADR-012-authentisierung.md) vorgesehen. Die Startseite läuft ohne Docker-Socket und ohne Datenbankzugang. Die Verwaltung von Benutzercontainern folgt in der nächsten Ausbaustufe.
