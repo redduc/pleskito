@@ -6,15 +6,14 @@ Pleskito ist der Arbeitsname einer selbst gehosteten Plattform für Docker-Anwen
 
 ## Umsetzung in Etappen
 
-1. **Basisbetrieb auf einer VM.** Docker, Nginx, PostgreSQL und Certbot auf dem Linux-Host bereitstellen. PostgreSQL läuft als Systemdienst. Die Verwaltungsoberfläche nutzt den Core, um ein fertiges Image aus einer öffentlichen Registry zu laden und den Container zu starten. Der erste Durchlauf ist abgeschlossen, wenn die Oberfläche erreichbar ist und den gestarteten Container anzeigen kann.
+1. **Basisbetrieb auf einer VM.** Docker, Nginx, PostgreSQL und Certbot auf dem Linux-Host bereitstellen. PostgreSQL läuft als Systemdienst. Die Next.js-Verwaltungsapp lädt serverseitig ein fertiges Image aus einer öffentlichen Registry und startet den Container. Der erste Durchlauf ist abgeschlossen, wenn die Oberfläche erreichbar ist und den gestarteten Container anzeigen kann.
 2. **Konfiguration und Secrets.** Umgebungsvariablen, verschlüsselte Secrets und automatisch erzeugte Systemvariablen gemäss [ADR-010](docs/architektur/ADR-010-konfiguration-und-secrets.md) umsetzen.
 
 ## Aufbau
 
 | Verzeichnis | Aufgabe |
 |---|---|
-| [admin](admin/) | Verwaltungsoberfläche mit Next.js |
-| [core](core/) | Fastify-API und Steuerung der Applikationen |
+| [admin](admin/) | Next.js-Verwaltungsapp mit Oberfläche und serverseitiger API |
 | [infrastructure](infrastructure/) | Einrichtung und Betrieb des Linux-Hosts |
 | [docs/architektur](docs/architektur/) | Architekturentscheide und offene Fragen |
 

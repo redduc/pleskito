@@ -14,7 +14,7 @@ Umgebungsvariablen und Secrets gehören zu einer Applikation. Änderungen werden
 
 ## Speicherung
 
-Der Core speichert die Konfiguration in der PostgreSQL-Verwaltungsdatenbank. Den Schlüssel zur Verschlüsselung der Secrets hält der Host ausserhalb der Datenbank. Generierte Werte mit Zugangsdaten werden wie Secrets behandelt.
+Die Next.js-App speichert serverseitig die Konfiguration in der PostgreSQL-Verwaltungsdatenbank. Den Schlüssel zur Verschlüsselung der Secrets hält der Host ausserhalb der Datenbank. Generierte Werte mit Zugangsdaten werden wie Secrets behandelt.
 
 ## Umfang
 

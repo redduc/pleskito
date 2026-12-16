@@ -1,5 +1,5 @@
-# Verwaltung
+# Verwaltungsapp
 
-Die geplante Next.js-Oberfläche zeigt die Applikationen und ihren Laufzeitstatus. Über die Core-API lassen sich Image, Domains, Volume und Datenbankzugang einer App verwalten.
+Diese Next.js-App umfasst die Verwaltungsoberfläche und die API. Serverseitige Route Handler rufen Module für Docker und PostgreSQL auf. Der erste Funktionsumfang besteht aus Image laden, Container starten und Status anzeigen.
 
-[Applikationsmodell](../docs/architektur/ADR-009-applikationsmodell.md)
+[Architektur der Verwaltungsapp](../docs/architektur/ADR-011-nextjs-verwaltungsapp.md)

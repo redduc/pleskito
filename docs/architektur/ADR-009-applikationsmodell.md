@@ -4,7 +4,7 @@
 
 ## Was bleibt bei einem Redeployment erhalten?
 
-Die Applikation ist das zentrale Verwaltungsobjekt. Sie hat eine stabile ID und bleibt bestehen, wenn Docker ihren Container ersetzt. Der Core speichert die gewünschte Konfiguration in einer eigenen PostgreSQL-Datenbank namens `pleskito` auf dem [Host](ADR-008-server-postgresql.md).
+Die Applikation ist das zentrale Verwaltungsobjekt. Sie hat eine stabile ID und bleibt bestehen, wenn Docker ihren Container ersetzt. Die Next.js-App speichert serverseitig die gewünschte Konfiguration in einer eigenen PostgreSQL-Datenbank namens `pleskito` auf dem [Host](ADR-008-server-postgresql.md).
 
 | Ressource | Zuordnung zur Applikation |
 |---|---|

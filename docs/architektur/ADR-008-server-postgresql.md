@@ -7,7 +7,7 @@
 | Komponente | Aufgabe |
 |---|---|
 | Nginx | Nimmt HTTPS-Anfragen entgegen und leitet sie an Pleskito oder die jeweilige Webanwendung weiter. |
-| Pleskito | Verwaltet über die Oberfläche und die Core-API die Container und deren Datenbankzugänge. |
+| Pleskito | Verwaltet über die Oberfläche und die serverseitige API der Next.js-App die Container und deren Datenbankzugänge. |
 | Docker | Führt die Anwendungscontainer aus. |
 | PostgreSQL | Läuft fest installiert als Systemdienst auf dem Linux-Host, ausserhalb von Docker. |
 
