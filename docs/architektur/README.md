@@ -15,13 +15,13 @@ Die Karten beschreiben das vereinbarte Zielbild.
 - [ADR-007 · Persistente Daten](ADR-007-persistente-daten.md)
 - [ADR-008 · Serveraufbau und PostgreSQL](ADR-008-server-postgresql.md)
 - [ADR-009 · Applikationsmodell und Persistenz](ADR-009-applikationsmodell.md)
+- [ADR-010 · Konfiguration und Secrets](ADR-010-konfiguration-und-secrets.md)
 
 ## Offene Entscheide
 
 - **Serververwaltung** – Bleibt es bei einem Server oder verwaltet eine zentrale Oberfläche mehrere unabhängige Hosts?
 - **Updates** – Wer löst ein neues Deployment aus? Ein Webhook aus der CI-Pipeline ist eine Option.
 - **Domains und Zertifikate** – Welchen DNS-Anbieter binden wir an und wie prüfen wir die Kontrolle über eigene Domains vor der Freischaltung?
-- **App-Konfiguration** – Wie verwalten wir Umgebungsvariablen und Secrets?
 - **Zugriff** – Wer darf die Oberfläche und die Core-API nutzen?
 - **Betrieb** – Wie erkennen wir fehlgeschlagene Deployments und kehren zur letzten funktionierenden Version zurück?
 - **Datensicherung** – Wie sichern und restaurieren wir App-Konfiguration, Volume und Datenbank?
