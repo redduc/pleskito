@@ -25,7 +25,7 @@ ssh -i "$KEY" -N -L 8080:127.0.0.1:8080 "$VM"
 
 ## Was passiert auf der VM?
 
-- Setup installiert Docker, Nginx, PostgreSQL, Certbot und curl. Es legt die Verwaltungsdatenbank `pleskito` an und verwaltet `/etc/nginx/conf.d/pleskito.conf`. Nginx nimmt die Verwaltung lokal auf Port 8080 entgegen. Die Ubuntu-Standardseite kann separat auf Port 80 erreichbar sein.
+- Setup installiert Docker mit Buildx, Nginx, PostgreSQL, Certbot und curl. Es legt die Verwaltungsdatenbank `pleskito` an und verwaltet `/etc/nginx/conf.d/pleskito.conf`. Nginx nimmt die Verwaltung lokal auf Port 8080 entgegen. Die Ubuntu-Standardseite kann separat auf Port 80 erreichbar sein.
 - Deployment überträgt die Build-Dateien aus `admin/` per SSH, baut das Image auf der VM und startet `pleskito-admin` auf dem lokalen Port 3000. Beim Aktualisieren gibt es eine kurze Unterbrechung. Bei fehlgeschlagener Startprüfung versucht das Skript, den vorherigen Container wieder zu starten.
 - Die Prüfung kontrolliert die Dienste, die Datenbank und beide HTTP-Endpunkte. Bei einem Fehler liefert sie Exitcode 1. Alle drei Skripte können erneut ausgeführt werden.
 
@@ -33,7 +33,7 @@ Certbot ist für die spätere HTTPS-Einrichtung vorbereitet. Für die öffentlic
 
 ## Container auf der Test-VM
 
-Bei bestehender Installation reichen Deployment und Prüfung. Das Deployment bindet den Docker-Socket in den Verwaltungscontainer ein und legt ein separates Docker-Netz für die Verwaltung an. Der Node-Prozess erhält die Gruppe des Sockets. Der Zugriff auf Docker entspricht weitreichenden Root-Rechten auf der VM. Die Verwaltung hat noch keine Anmeldung. Nur über den SSH-Tunnel nutzen, niemals öffentlich weiterleiten. Ausschliesslich vertrauenswürdige Images auf dieser Test-VM starten.
+Bei einer älteren Installation ohne Buildx zuerst setup-vm.sh erneut ausführen. Das Skript überschreibt die verwaltete pleskito.conf. Für spätere App-Updates reichen Deployment und Prüfung. Das Deployment bindet den Docker-Socket in den Verwaltungscontainer ein und legt ein separates Docker-Netz für die Verwaltung an. Der Node-Prozess erhält die Gruppe des Sockets. Der Zugriff auf Docker entspricht weitreichenden Root-Rechten auf der VM. Die Verwaltung hat noch keine Anmeldung. Nur über den SSH-Tunnel nutzen, niemals öffentlich weiterleiten. Ausschliesslich vertrauenswürdige Images auf dieser Test-VM starten.
 
 1. Im Formular die Vorgaben nginx-test, nginx:alpine und TCP-Port 80 übernehmen. «Erstellen & starten» lädt das Image und startet die App. Auch öffentliche Images von ghcr.io sind möglich. Ohne Tag wird latest verwendet.
 2. Die Liste zeigt nur Container mit dem Präfix pleskito-app- und dem Label pleskito.role=app. Den angezeigten Port auf der VM mit curl testen, beispielsweise `curl http://127.0.0.1:32768/`. Den tatsächlichen Port aus der Übersicht einsetzen. Er kann sich bei einem Neustart ändern.

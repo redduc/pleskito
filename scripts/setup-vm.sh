@@ -8,7 +8,8 @@ source /etc/os-release
 [[ $ID == ubuntu ]] || { echo 'Ubuntu erforderlich' >&2; exit 1; }
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-apt-get install -y nginx postgresql certbot docker.io curl
+apt-get install -y nginx postgresql certbot docker.io docker-buildx curl
+docker buildx version
 systemctl enable --now docker nginx postgresql
 systemctl enable --now certbot.timer
 runuser -u postgres -- psql -X -v ON_ERROR_STOP=1 <<'SQL'

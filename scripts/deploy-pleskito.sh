@@ -5,7 +5,7 @@ source "$(dirname "$0")/ssh-args.bash"
 cd "$(dirname "$0")/../admin"
 # Nur die versionierten Build-Eingaben des aktuellen Grundgerüsts übertragen.
 image=$(COPYFILE_DISABLE=1 tar -cf - Dockerfile package.json package-lock.json tsconfig.json app |
-    ssh "${ssh_args[@]}" 'sudo -n docker build -q -t pleskito-admin:candidate -')
+    ssh "${ssh_args[@]}" 'sudo -n docker buildx build --builder default --load -q -t pleskito-admin:candidate -')
 [[ $image =~ ^sha256:[a-f0-9]{64}$ ]] || { echo 'Ungültige Image-ID' >&2; exit 1; }
 ssh "${ssh_args[@]}" "sudo -n bash -se -- $image" <<'REMOTE'
 set -uo pipefail

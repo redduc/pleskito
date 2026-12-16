@@ -16,6 +16,7 @@ check() {
     fi
 }
 check Docker docker info
+check Buildx docker buildx version
 check Nginx nginx -t
 check PostgreSQL runuser -u postgres -- psql -X -d pleskito -c 'SELECT 1'
 check Certbot certbot --version
