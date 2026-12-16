@@ -191,3 +191,67 @@ a {
 .certificate[role='status'] {
   color: #006957;
 }
+.login {
+  max-width: 580px;
+  margin: 4vh auto;
+}
+.login h1 {
+  margin: 28px 0;
+  font-size: 30px;
+}
+.login form,
+.login article {
+  display: grid;
+  gap: 18px;
+}
+.login code {
+  padding: 14px;
+  background: #eff4f9;
+  word-break: break-all;
+}
+.login pre {
+  font-size: 14px;
+  margin: 0;
+}
+.options {
+  grid-column: 1/-1;
+  min-width: 0;
+  border-top: 1px solid #dbe3eb;
+  padding-top: 14px;
+}
+summary {
+  cursor: pointer;
+  color: #006957;
+  font-weight: 600;
+}
+.pairs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 14px 0;
+  align-items: center;
+}
+textarea {
+  width: 100%;
+  resize: vertical;
+  display: block;
+  border: 1px solid #c9d5df;
+  padding: 10px;
+  border-radius: 8px;
+  color: inherit;
+  margin-top: 6px;
+}
+input[type='checkbox'] {
+  width: 18px;
+  min-height: 0;
+  height: 18px;
+  vertical-align: middle;
+  display: inline;
+  margin: 0 6px 0 0;
+  accent-color: #006957;
+}
+@media (max-width: 600px) {
+  .pairs {
+    grid-template-columns: 1fr;
+  }
+}

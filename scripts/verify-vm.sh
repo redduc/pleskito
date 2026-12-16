@@ -24,7 +24,26 @@ check Certbot certbot --version
 check Certbot-Timer systemctl is-active certbot.timer
 check Verwaltungsapp curl -fsS --max-time 5 http://127.0.0.1:3000/
 check Reverse-Proxy curl -fsS --max-time 5 http://127.0.0.1:8080/
-check Container-API curl -fsS --max-time 5 http://127.0.0.1:8080/api/containers
+check Verwaltung-DB-Docker curl -fsS --max-time 5 http://127.0.0.1:8080/api/health
+check App-Datenbankzugang systemctl is-active pleskito-db.socket
+bridge_check() {
+    local image
+    image=$(docker inspect -f '{{.Image}}' pleskito-admin) || return 1
+    docker run --rm --network bridge --add-host pleskito-db:host-gateway "$image" node -e '
+        const socket = require("node:net").connect(15432, "pleskito-db", () => {
+            socket.write(Buffer.from([0,0,0,8,4,210,22,47]))
+        })
+        socket.setTimeout(5000, () => process.exit(1))
+        socket.on("error", () => process.exit(1))
+        socket.on("end", () => process.exit(1))
+        socket.once("data", data => process.exit(["N","S"].includes(data.toString()) ? 0 : 1))
+    '
+}
+check PostgreSQL-Bridge bridge_check
+unauthenticated() {
+    [[ $(curl -sS --max-time 5 -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/api/containers) == 401 ]]
+}
+check Anmeldeschutz unauthenticated
 # Die reservierte Subdomain hat keine App und muss nach dem Routing 404 liefern.
 reserved_host() {
     local protocol=$1 port=$2 host=admin.$3 code

@@ -2,15 +2,14 @@
 
 Pleskito ist der Arbeitsname einer selbst gehosteten Plattform für Docker-Anwendungen. Betreiber wählen ein fertiges Image und legen fest, ob die App intern bleibt oder unter einer eigenen Adresse erreichbar ist. Bei Bedarf erhält sie ein Volume und eine PostgreSQL-Datenbank.
 
-**Projektstand** – Die Basisinstallation wurde auf Ubuntu geprüft. Die Verwaltung für einzelne Container ist implementiert und mit einer Docker-Simulation getestet. Der Live-Test der Containerfunktionen steht noch aus.
+**Projektstand** – HTTP-Hosting wurde auf der VM getestet. Das Upgrade ergänzt die Anmeldung mit TOTP, PostgreSQL-Konfiguration, App-Datenbanken, Volumes, verschlüsselte Secrets sowie Updates mit Rollback. Die Live-Prüfung des Upgrades steht aus.
 
 - [Interaktive Architekturübersicht](docs/architektur.html) – Die HTML-Datei herunterladen und lokal im Browser öffnen.
 - [VM einrichten, App bereitstellen und prüfen](scripts/README.md)
 
-## Umsetzung in Etappen
+## Einstieg
 
-1. **Basisbetrieb auf einer VM.** Docker, Nginx, PostgreSQL und Certbot auf dem Linux-Host bereitstellen. PostgreSQL läuft als Systemdienst. Die Next.js-Verwaltungsapp lädt serverseitig ein fertiges Image aus einer öffentlichen Registry und startet den Container. Der erste Durchlauf ist abgeschlossen, wenn die intern erreichbare Oberfläche den gestarteten Container anzeigen kann. Vor der öffentlichen Freischaltung gilt [ADR-012 zur Authentisierung](docs/architektur/ADR-012-authentisierung.md).
-2. **Konfiguration und Secrets.** Umgebungsvariablen, verschlüsselte Secrets und automatisch erzeugte Systemvariablen gemäss [ADR-010](docs/architektur/ADR-010-konfiguration-und-secrets.md) umsetzen.
+Die [Upgrade-Anleitung](scripts/README.md#upgrade-und-erste-anmeldung) beschreibt den gemeinsamen Aufruf für Installation und Prüfung. Die erste Einrichtung des Administratorkontos erfolgt über den SSH-Tunnel. Die öffentliche Anmeldung unter der Basisdomain setzt HTTPS und das eingerichtete Konto voraus.
 
 ## Aufbau
 

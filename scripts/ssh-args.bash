@@ -11,7 +11,9 @@ if [[ ${1:-} == -i ]]; then
         echo "Schlüsseldatei nicht lesbar: $2" >&2
         exit 2
     fi
-    ssh_args=(-i "$2")
+    key_path=$2
+    if [[ $key_path != /* ]]; then key_path="$PWD/$key_path"; fi
+    ssh_args=(-i "$key_path")
     shift 2
 fi
 [[ $# == 1 && -n ${1:-} && $1 != -* ]] || usage

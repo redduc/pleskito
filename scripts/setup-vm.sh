@@ -18,6 +18,84 @@ SELECT 'CREATE DATABASE pleskito'
 WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'pleskito') \gexec
 SQL
 
+# Host-Schlüssel bleiben ausserhalb von Docker-Images, Git und PostgreSQL.
+proxy=/usr/lib/systemd/systemd-socket-proxyd
+[[ -x $proxy ]] || proxy=/lib/systemd/systemd-socket-proxyd
+test -x "$proxy" || { echo "systemd-socket-proxyd fehlt." >&2; exit 1; }
+getent group pleskito-keys >/dev/null || groupadd --system pleskito-keys
+keys=/etc/pleskito
+if [[ ! -s $keys/key ]] && [[ $(runuser -u postgres -- psql -XAt -d pleskito -c "SELECT to_regclass('public.administrator') IS NOT NULL") == t ]]; then
+    echo 'Bestehende Datenbank ohne Schlüssel. /etc/pleskito aus Sicherung wiederherstellen.' >&2
+    exit 1
+fi
+install -d -m 0750 -o root -g pleskito-keys "$keys"
+install -d -m 0700 /srv/pleskito/volumes
+for file in key pg; do
+    if [[ ! -e $keys/$file ]]; then
+        (umask 077; openssl rand -hex 32 > "$keys/$file")
+    fi
+    grep -Eq '^[0-9a-f]{64}$' "$keys/$file"
+    chown root:pleskito-keys "$keys/$file"
+    chmod 0640 "$keys/$file"
+done
+export PL_PG="$(cat "$keys/pg")"
+runuser -u postgres -- psql -X -v ON_ERROR_STOP=1 -d pleskito <<'SQL'
+\getenv secret PL_PG
+SET password_encryption = 'scram-sha-256';
+SELECT 'CREATE ROLE pleskito_mgr LOGIN CREATEDB CREATEROLE'
+WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname='pleskito_mgr') \gexec
+ALTER ROLE pleskito_mgr PASSWORD :'secret';
+REVOKE ALL ON DATABASE pleskito FROM PUBLIC;
+GRANT CONNECT ON DATABASE pleskito TO pleskito_mgr;
+GRANT USAGE, CREATE ON SCHEMA public TO pleskito_mgr;
+SQL
+unset PL_PG
+hba=$(runuser -u postgres -- psql -XAt -c 'SHOW hba_file')
+if ! grep -q '^# Pleskito access v1$' "$hba"; then
+    rules=$(mktemp)
+    cat > "$rules" <<'RULES'
+# Pleskito access v1
+local pleskito pleskito_mgr scram-sha-256
+host all pleskito_mgr all reject
+host sameuser /^pl_[a-f0-9]{32}$ 127.0.0.1/32 scram-sha-256
+host all /^pl_[a-f0-9]{32}$ all reject
+RULES
+    cat "$hba" >> "$rules"
+    cp -p "$hba" "$hba.pleskito.bak"
+    cat "$rules" > "$hba"
+    rm "$rules"
+    if [[ $(runuser -u postgres -- psql -XAt -c 'SELECT count(*) FROM pg_hba_file_rules WHERE error IS NOT NULL') != 0 ]]; then
+        cp -p "$hba.pleskito.bak" "$hba"
+        echo 'PostgreSQL-Zugriffsregeln ungültig.' >&2
+        exit 1
+    fi
+    runuser -u postgres -- psql -XAt -c 'SELECT pg_reload_conf()'
+fi
+# Nur über die lokale Docker-Bridge. PostgreSQL bleibt auf Loopback.
+gateway=$(docker network inspect bridge --format '{{(index .IPAM.Config 0).Gateway}}')
+[[ $gateway =~ ^[0-9.]+$ ]]
+cat > /etc/systemd/system/pleskito-db.socket <<UNIT
+[Unit]
+After=docker.service
+Requires=docker.service
+[Socket]
+ListenStream=$gateway:15432
+BindToDevice=docker0
+[Install]
+WantedBy=multi-user.target
+UNIT
+cat > /etc/systemd/system/pleskito-db.service <<UNIT
+[Unit]
+After=postgresql.service
+Requires=pleskito-db.socket
+[Service]
+ExecStart=$proxy 127.0.0.1:5432
+DynamicUser=yes
+NoNewPrivileges=yes
+UNIT
+systemctl daemon-reload
+systemctl enable --now pleskito-db.socket
+
 site=/etc/nginx/conf.d/pleskito.conf
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -53,6 +131,8 @@ server {
     location / {
         proxy_pass http://127.0.0.1:3000;
         proxy_set_header Host $http_host;
+        proxy_read_timeout 300s;
+        add_header X-Frame-Options DENY always;
         proxy_hide_header X-Pleskito-Expiry;
         add_header X-Pleskito-Expiry CERT_EXPIRY always;
         proxy_set_header X-Forwarded-Proto $scheme;
@@ -60,15 +140,49 @@ server {
     }
 }
 
-server {
-    listen 80;
-    server_name BASE_DOMAIN;
-    return 404;
-}
 
 NGINX
 if (( expiry > 0 )); then
     cat >> "$tmp/site" <<'NGINX'
+server {
+    listen 80;
+    server_name BASE_DOMAIN;
+    return 308 https://BASE_DOMAIN$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    ssl_certificate /etc/letsencrypt/live/BASE_DOMAIN/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/BASE_DOMAIN/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    server_name BASE_DOMAIN;
+    if ($host != BASE_DOMAIN) { return 404; }
+    add_header X-Frame-Options DENY always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Pleskito-Expiry CERT_EXPIRY always;
+    location = /_account {
+        internal;
+        proxy_pass http://127.0.0.1:3000/api/ready;
+        proxy_method GET;
+        proxy_pass_request_headers off;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header Host localhost;
+    }
+    location / {
+        auth_request /_account;
+        error_page 403 =404 @locked;
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host BASE_DOMAIN;
+        proxy_set_header X-Forwarded-Host BASE_DOMAIN;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_read_timeout 300s;
+    }
+    location @locked { return 404; }
+}
+
 server {
     listen 80;
     server_name *.BASE_DOMAIN;
@@ -80,10 +194,15 @@ server {
     ssl_certificate /etc/letsencrypt/live/BASE_DOMAIN/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/BASE_DOMAIN/privkey.pem;
     ssl_protocols TLSv1.2 TLSv1.3;
-    server_name BASE_DOMAIN *.BASE_DOMAIN;
+    server_name *.BASE_DOMAIN;
 NGINX
 else
     cat >> "$tmp/site" <<'NGINX'
+server {
+    listen 80;
+    server_name BASE_DOMAIN;
+    return 404;
+}
 server {
     listen 80;
     server_name *.BASE_DOMAIN;

@@ -40,12 +40,15 @@ rollback() {
 trap rollback EXIT
 if $had_old; then docker stop "$previous"; fi
 docker run -d --name "$name" --label pleskito.role=admin --restart unless-stopped \
+    --group-add "$(stat -c %g /etc/pleskito)" \
+    --mount type=bind,source=/etc/pleskito,target=/run/pleskito,readonly \
+    --mount type=bind,source=/var/run/postgresql,target=/var/run/postgresql,readonly \
     --env "PLESKITO_DOMAIN=$2" --network pleskito-management --group-add "$socket_group" \
     --mount type=bind,source=/var/run/docker.sock,target=/var/run/docker.sock \
     -p 127.0.0.1:3000:3000 "$image"
 for attempt in {1..30}; do
     if curl -fs --max-time 3 http://127.0.0.1:8080/ | grep -i 'pleskito' >/dev/null &&
-       curl -fs --max-time 3 http://127.0.0.1:8080/api/containers >/dev/null; then
+       curl -fs --max-time 3 http://127.0.0.1:8080/api/health >/dev/null; then
         trap - EXIT
         if $had_old; then docker rm "$previous"; fi
         echo 'Pleskito antwortet über Nginx.'
