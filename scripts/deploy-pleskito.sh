@@ -18,6 +18,9 @@ if docker container inspect "$previous" >/dev/null 2>&1; then
     echo "Bitte den vorherigen Container $previous prüfen." >&2
     exit 1
 fi
+test -S /var/run/docker.sock
+socket_group=$(stat -c %g /var/run/docker.sock)
+docker network inspect pleskito-management >/dev/null 2>&1 || docker network create pleskito-management
 had_old=false
 if docker container inspect "$name" >/dev/null 2>&1; then
     test "$(docker inspect -f '{{index .Config.Labels "pleskito.role"}}' "$name")" = admin
@@ -36,9 +39,12 @@ rollback() {
 trap rollback EXIT
 if $had_old; then docker stop "$previous"; fi
 docker run -d --name "$name" --label pleskito.role=admin --restart unless-stopped \
+    --network pleskito-management --group-add "$socket_group" \
+    --mount type=bind,source=/var/run/docker.sock,target=/var/run/docker.sock \
     -p 127.0.0.1:3000:3000 "$image"
 for attempt in {1..30}; do
-    if curl -fs --max-time 3 http://127.0.0.1:8080/ | grep -i 'pleskito' >/dev/null; then
+    if curl -fs --max-time 3 http://127.0.0.1:8080/ | grep -i 'pleskito' >/dev/null &&
+       curl -fs --max-time 3 http://127.0.0.1:8080/api/containers >/dev/null; then
         trap - EXIT
         if $had_old; then docker rm "$previous"; fi
         echo 'Pleskito antwortet über Nginx.'

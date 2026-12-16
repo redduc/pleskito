@@ -22,5 +22,6 @@ check Certbot certbot --version
 check Erneuerung systemctl is-active certbot.timer
 check Verwaltungsapp curl -fsS --max-time 5 http://127.0.0.1:3000/
 check Reverse-Proxy curl -fsS --max-time 5 http://127.0.0.1:8080/
+check Container-API curl -fsS --max-time 5 http://127.0.0.1:8080/api/containers
 exit "$failed"
 REMOTE

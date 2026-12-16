@@ -29,4 +29,16 @@ ssh -i "$KEY" -N -L 8080:127.0.0.1:8080 "$VM"
 - Deployment überträgt die Build-Dateien aus `admin/` per SSH, baut das Image auf der VM und startet `pleskito-admin` auf dem lokalen Port 3000. Beim Aktualisieren gibt es eine kurze Unterbrechung. Bei fehlgeschlagener Startprüfung versucht das Skript, den vorherigen Container wieder zu starten.
 - Die Prüfung kontrolliert die Dienste, die Datenbank und beide HTTP-Endpunkte. Bei einem Fehler liefert sie Exitcode 1. Alle drei Skripte können erneut ausgeführt werden.
 
-Certbot ist für die spätere HTTPS-Einrichtung vorbereitet. Für die öffentliche Freigabe sind eine Domain, Zertifikate und die [Anmeldung](../docs/architektur/ADR-012-authentisierung.md) vorgesehen. Die Startseite läuft ohne Docker-Socket und ohne Datenbankzugang. Die Verwaltung von Benutzercontainern folgt in der nächsten Ausbaustufe.
+Certbot ist für die spätere HTTPS-Einrichtung vorbereitet. Für die öffentliche Freigabe sind eine Domain, Zertifikate und die [Anmeldung](../docs/architektur/ADR-012-authentisierung.md) vorgesehen. Die Verwaltung liest den Zustand direkt aus Docker. PostgreSQL wird dafür noch nicht verwendet.
+
+## Container auf der Test-VM
+
+Bei bestehender Installation reichen Deployment und Prüfung. Das Deployment bindet den Docker-Socket in den Verwaltungscontainer ein und legt ein separates Docker-Netz für die Verwaltung an. Der Node-Prozess erhält die Gruppe des Sockets. Der Zugriff auf Docker entspricht weitreichenden Root-Rechten auf der VM. Die Verwaltung hat noch keine Anmeldung. Nur über den SSH-Tunnel nutzen, niemals öffentlich weiterleiten. Ausschliesslich vertrauenswürdige Images auf dieser Test-VM starten.
+
+1. Im Formular die Vorgaben nginx-test, nginx:alpine und TCP-Port 80 übernehmen. «Erstellen & starten» lädt das Image und startet die App. Auch öffentliche Images von ghcr.io sind möglich. Ohne Tag wird latest verwendet.
+2. Die Liste zeigt nur Container mit dem Präfix pleskito-app- und dem Label pleskito.role=app. Den angezeigten Port auf der VM mit curl testen, beispielsweise `curl http://127.0.0.1:32768/`. Den tatsächlichen Port aus der Übersicht einsetzen. Er kann sich bei einem Neustart ändern.
+3. Über «Logs» die letzten 200 Zeilen prüfen, stoppen, erneut starten und aktualisieren. Zum Löschen zuerst stoppen. Beim Löschen gehen Daten in der beschreibbaren Container-Schicht verloren. Volumes und Images werden nicht gelöscht.
+
+Für grosse Images kann das Zeitlimit von Nginx ablaufen. Vor einem erneuten Versuch aktualisieren. Der Pull kann im Hintergrund weiterlaufen.
+
+Für den lokalen API-Test im Verzeichnis admin nach npm ci und npm run build den Befehl `node --test tests/containers.mjs` ausführen. Er startet Next.js mit einer simulierten Docker-API.
