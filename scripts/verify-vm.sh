@@ -21,13 +21,31 @@ check Buildx docker buildx version
 check Nginx nginx -t
 check PostgreSQL runuser -u postgres -- psql -X -d pleskito -c 'SELECT 1'
 check Certbot certbot --version
-check Erneuerung systemctl is-active certbot.timer
+check Certbot-Timer systemctl is-active certbot.timer
 check Verwaltungsapp curl -fsS --max-time 5 http://127.0.0.1:3000/
 check Reverse-Proxy curl -fsS --max-time 5 http://127.0.0.1:8080/
 check Container-API curl -fsS --max-time 5 http://127.0.0.1:8080/api/containers
+# Die reservierte Subdomain hat keine App und muss nach dem Routing 404 liefern.
 reserved_host() {
-    [[ $(curl -sS --max-time 5 -o /dev/null -w '%{http_code}' -H "Host: admin.$1" http://127.0.0.1/) == 404 ]]
+    local protocol=$1 port=$2 host=admin.$3 code
+    code=$(curl --noproxy '*' --resolve "$host:$port:127.0.0.1" -sS --max-time 5 -o /dev/null -w '%{http_code}' "$protocol://$host/") || return 1
+    [[ $code == 404 ]]
 }
-check HTTP-Routing reserved_host "$1"
+redirect() {
+    local result
+    result=$(curl --noproxy '*' -sS --max-time 5 -o /dev/null -w '%{http_code} %{redirect_url}' -H "Host: admin.$1" 'http://127.0.0.1/test?q=1') || return 1
+    [[ $result == "308 https://admin.$1/test?q=1" ]]
+}
+chain="/etc/letsencrypt/live/$1/fullchain.pem"
+if [[ -s $chain ]]; then
+    check HTTP-Redirect redirect "$1"
+    check HTTPS-Routing reserved_host https 443 "$1"
+    check Zertifikat openssl x509 -in "$chain" -noout -checkend 0
+    if ! openssl x509 -in "$chain" -noout -checkend 2592000 >/dev/null; then
+        echo 'WARN Zertifikat innerhalb von 30 Tagen fällig oder abgelaufen. Manuell erneuern.'
+    fi
+else
+    check HTTP-Routing reserved_host http 80 "$1"
+fi
 exit "$failed"
 REMOTE

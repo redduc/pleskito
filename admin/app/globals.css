@@ -181,3 +181,13 @@ pre {
 a {
   color: #006957;
 }
+.certificate {
+  margin-top: 16px;
+}
+.certificate strong {
+  font-size: 14px;
+  letter-spacing: normal;
+}
+.certificate[role='status'] {
+  color: #006957;
+}

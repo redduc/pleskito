@@ -12,7 +12,7 @@ const states: Record<string, string> = {
   dead: 'Fehler',
   paused: 'Pausiert',
 }
-async function api(body?: object) {
+async function api(body?: object, onExpiry?: (value: number | null) => void) {
   const r = await fetch(
     '/api/containers',
     body
@@ -28,10 +28,15 @@ async function api(body?: object) {
     throw new Error(
       data?.error || 'Anfrage fehlgeschlagen. Status aktualisieren.',
     )
+  const expiry = r.headers.get('X-Pleskito-Expiry')
+  onExpiry?.(expiry && /^\d+$/.test(expiry) ? Number(expiry) * 1000 : null)
   return data
 }
 
 export default function Home() {
+  const [expiry, setExpiry] = useState<number | null>(null)
+  const scheme = expiry ? 'https' : 'http'
+  const days = expiry ? Math.ceil((expiry - Date.now()) / 86400000) : 0
   const [apps, setApps] = useState<App[]>()
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
@@ -59,7 +64,7 @@ export default function Home() {
       setError((e as Error).message)
     }
     try {
-      setApps(await api())
+      setApps(await api(undefined, setExpiry))
     } catch (e) {
       setError((e as Error).message)
     } finally {
@@ -77,6 +82,23 @@ export default function Home() {
         </strong>
         <span>Verwaltung · SSH</span>
       </header>
+      {expiry ? (
+        <p className="certificate" role={days <= 30 ? 'alert' : 'status'}>
+          <strong>
+            HTTPS · Zertifikat {days <= 0 ? 'abgelaufen am' : 'gültig bis'}{' '}
+            {new Date(expiry).toLocaleDateString('de-CH', {
+              timeZone: 'Europe/Zurich',
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric',
+            })}
+          </strong>
+          {' · '}
+          {days <= 30
+            ? 'Jetzt manuell erneuern.'
+            : 'Manuelle Erneuerung erforderlich.'}
+        </p>
+      ) : null}
       <section className="title">
         <div>
           <h1>Applikationen</h1>
@@ -136,7 +158,9 @@ export default function Home() {
             Erreichbarkeit
             <select name="visibility" defaultValue="internal">
               <option value="internal">Intern</option>
-              <option value="public">Öffentlich · HTTP</option>
+              <option value="public">
+                Öffentlich · {scheme.toUpperCase()}
+              </option>
             </select>
           </label>
           <button className="primary">
@@ -144,8 +168,9 @@ export default function Home() {
           </button>
         </fieldset>
         <p>
-          Nur vertrauenswürdige Images verwenden. Öffentliche Apps sind ohne
-          HTTPS erreichbar. Keine vertraulichen Daten übertragen.
+          Nur vertrauenswürdige Images verwenden.{' '}
+          {!expiry &&
+            'HTTPS nicht bestätigt. Keine vertraulichen Daten übertragen.'}
         </p>
       </form>
       {error && <p role="alert">{error}</p>}
@@ -171,11 +196,11 @@ export default function Home() {
                   'Intern'
                 ) : a.state === 'running' && a.port ? (
                   <a
-                    href={'http://' + a.host}
+                    href={scheme + '://' + a.host}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    http://{a.host} ↗
+                    {scheme}://{a.host} ↗
                   </a>
                 ) : (
                   'Öffentlich · ' + a.host + ' (inaktiv)'
