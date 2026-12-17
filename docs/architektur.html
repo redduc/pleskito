@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pleskito · Architektur</title>
+<title>Pleskito · Dokumentation</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f5f9;color:#182339;font:15px/1.55 system-ui,sans-serif}
@@ -48,11 +48,87 @@ li button:hover,li button[aria-current=true]{text-decoration:underline;color:#50
 #path{font-size:14px;font-weight:600;color:#40378a;line-height:1.8;margin-top:18px}
 @media(max-width:850px){main{grid-template-columns:1fr}.panel{padding:15px}}
 @media(max-width:520px){.grid{gap:7px}.host{padding:9px}.node{font-size:13px;padding:10px 6px}.node small{font-size:11px}nav button{font-size:13px;padding:8px}.wrap{padding:0 3%}header span:last-child{font-size:12px}}
+
+/* Themennavigation, Tunnel und Skript-Explorer */
+[hidden]{display:none!important}
+button:focus-visible,a:focus-visible{outline:3px solid #7362d8;outline-offset:3px}
+.doc-nav{gap:6px;margin:24px 0 0;border-bottom:1px solid #d7dfed;padding-bottom:12px}
+.doc-nav a{font-weight:650;color:#52617b;text-decoration:none;padding:10px 16px;border-radius:9px}
+.doc-nav a:hover{background:#e9e7f8;color:#40318e}
+.doc-nav a[aria-current=page]{color:#fff;background:#503bc5}
+.doc-page>p{max-width:920px}
+.doc-page h1{margin-top:25px}
+.doc-page h2{font-size:23px;letter-spacing:-.5px;line-height:1.25}
+.tunnel-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:18px;margin:22px 0 18px;align-items:start}
+.tunnel-diagram{display:grid;gap:12px;margin-top:18px}
+.tunnel-machine{border:1px dashed #9eafcb;border-radius:14px;background:#f2f5fc;padding:16px}
+.tunnel-machine .label{margin-bottom:10px;display:block}
+.tunnel-nodes{display:flex;align-items:stretch;gap:7px}
+.tunnel-node{flex:1;min-width:0;padding:12px;background:white;border:1px solid #d7dfed;border-radius:9px;overflow-wrap:anywhere}
+.tunnel-node strong{display:block;font-size:15px}
+.tunnel-node small{display:block;color:#52617b;font-size:12px}
+.tunnel-arrow{align-self:center;color:#503bc5;font-weight:bold}
+.tunnel-wire{display:flex;align-items:center;justify-content:center;gap:10px;color:#40378a;font-weight:700;font-size:14px}
+.tunnel-wire::before,.tunnel-wire::after{content:"";flex:1;height:2px;background:repeating-linear-gradient(90deg,#7566dc 0 8px,transparent 8px 13px)}
+.tunnel-caption{font-size:13px;margin-top:10px}
+.doc-page .panel h3{font-size:17px;line-height:1.4;margin:0 0 8px}
+.doc-stack{display:grid;gap:18px;margin-bottom:36px}
+.doc-note{margin-top:15px}
+.command{background:#20283c;color:#e8edff;border-radius:10px;padding:16px;overflow:auto;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace}
+.doc-page code:not(.command code):not(.code-lines code){font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.91em;background:#edf0fa;color:#40378a;border-radius:4px;padding:2px 4px;overflow-wrap:anywhere}
+.arg-table{width:100%;border-collapse:collapse;margin-top:12px;table-layout:fixed}
+.arg-table th,.arg-table td{text-align:left;vertical-align:top;padding:10px 7px;border-bottom:1px solid #e2e7f0;overflow-wrap:anywhere}
+.arg-table th{font-size:12px;color:#52617b}
+.arg-table th:first-child{width:35%}
+.arg-table tr:last-child td{border:0}
+.doc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.doc-grid .panel p+p{margin-top:12px}
+.doc-stack ol{margin-bottom:0}
+#script-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:22px 0 14px}
+#script-tabs [aria-selected=true]{background:#503bc5;border-color:#503bc5;color:white}
+.script-summary{margin-bottom:15px}
+.script-summary h2{margin:5px 0 6px;overflow-wrap:anywhere}
+.script-summary .label{margin-top:4px}
+.script-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;color:#52617b;font-size:13px}
+.script-meta a{margin-left:auto}
+.script-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:18px;align-items:start;margin-bottom:36px}
+.code-panel,.explanation-panel{min-width:0;padding:0;overflow:hidden}
+.viewer-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 17px;border-bottom:1px solid #dbe1ed}
+.viewer-header h3{margin:0;font-size:16px}
+.viewer-header small{color:#52617b}
+.code-panel .viewer-header{background:#f8f9fc}
+.code-lines{background:#182033;color:#dfe5f4;max-height:680px;overflow:auto;scrollbar-color:#626e8b #182033;padding:8px 0 12px}
+.code-block{display:block;min-width:100%;width:max-content;border:0;border-radius:0;background:#182033;color:inherit;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;text-align:left;font-weight:400;padding:5px 0;box-shadow:inset 3px 0 0 #474f67;border-bottom:1px solid #2c354b}
+.code-block:hover{background:#232d43}
+.code-block[aria-pressed=true]{background:#2b3554;box-shadow:inset 4px 0 0 #ad9bff}
+.code-block:focus-visible{outline-offset:-3px}
+.code-row{display:flex;align-items:baseline;min-height:21.5px;white-space:pre}
+.line-no{flex:0 0 48px;text-align:right;padding:0 11px 0 5px;color:#a7b4d0;font-size:11px;user-select:none}
+.code-row code{font:inherit;padding-right:18px;min-width:1px;white-space:pre}
+.code-row.comment code{color:#a4c7b9}
+.explanation-panel .viewer-header{align-items:baseline}
+.explanation-list{display:grid;gap:9px;padding:12px;max-height:680px;overflow:auto}
+.explanation-block{border:1px solid #dbe1ed;text-align:left;width:100%;font-size:14px;font-weight:400;line-height:1.5;padding:12px 14px;display:block}
+.explanation-block[aria-pressed=true]{background:#f1eeff;border-color:#7362d8;box-shadow:inset 3px 0 0 #503bc5}
+.explanation-block .label{display:block;letter-spacing:.5px;color:#62529e;font-size:11px;margin-bottom:4px}
+.explanation-block strong{display:block;font-size:15px;margin-bottom:5px}
+.explanation-block .block-text{display:block;color:#485674}
+.script-help{font-size:13px;color:#52617b;margin-bottom:10px}
+.doc-footer{margin:24px 0 36px;color:#52617b;font-size:13px}
+@media(max-width:850px){.tunnel-layout,.script-layout{grid-template-columns:1fr}.code-lines{max-height:460px}.explanation-list{max-height:460px}.doc-grid{grid-template-columns:1fr}.doc-nav a{font-size:14px;padding:8px 12px}}
+@media(max-width:520px){.doc-nav{margin-top:14px}.doc-nav a{padding:8px;font-size:13px}.tunnel-machine{padding:10px}.tunnel-nodes{gap:4px}.tunnel-node{padding:8px}.tunnel-node strong{font-size:12px}.tunnel-node small{font-size:11px}.tunnel-arrow{font-size:12px}.script-meta a{margin-left:0}.viewer-header{padding:10px}.code-block{font-size:12px}}
+
 </style>
 </head>
 <body>
-<header><div class="wrap"><span class="brand">pleskito</span><span>Architektur · Eine VM</span></div></header>
+<header><div class="wrap"><span class="brand">pleskito</span><span>Dokumentation · Eine VM</span></div></header>
 <div class="wrap">
+<nav class="doc-nav" aria-label="Dokumentation">
+  <a href="#architektur" data-page="architektur" aria-current="page">Architektur</a>
+  <a href="#ssh-tunnel" data-page="ssh-tunnel">SSH-Tunnel</a>
+  <a href="#skripte" data-page="skripte">Installationsskripte</a>
+</nav>
+<section class="doc-page" id="doc-architektur">
 <h1>Vom Image zur laufenden App</h1>
 <p>Wähle einen Ablauf oder eine Komponente für technische Details und die zugehörigen Architekturentscheide.</p>
 <nav id="routes" aria-label="Ablauf"></nav>
@@ -73,6 +149,113 @@ li button:hover,li button[aria-current=true]{text-decoration:underline;color:#50
 </div>
 <aside class="panel" id="details" aria-live="polite"></aside>
 </main>
+
+</section>
+<section class="doc-page" id="doc-ssh-tunnel" hidden>
+<h1>Der SSH-Tunnel</h1>
+<p>Die Verwaltungsapp ist während der Ersteinrichtung nur lokal auf der VM erreichbar. SSH ermöglicht dir den Zugriff vom Mac, ohne Port 8080 oder 3000 am Server öffentlich freizugeben.</p>
+<div class="tunnel-layout">
+  <div class="panel map">
+    <h2>Der Weg einer Anfrage</h2>
+    <div class="tunnel-diagram" aria-label="Browser auf dem Mac, lokaler SSH-Listener, verschlüsselter SSH-Transport, SSH-Server auf der VM, lokaler Nginx-Proxy und Admin-Container">
+      <div class="tunnel-machine">
+        <span class="label">Dein Mac</span>
+        <div class="tunnel-nodes">
+          <div class="tunnel-node"><strong>Browser</strong><small>http://127.0.0.1:8080</small></div>
+          <span class="tunnel-arrow" aria-hidden="true">→</span>
+          <div class="tunnel-node"><strong>SSH-Client</strong><small>Lokaler Listener<br>127.0.0.1:8080</small></div>
+        </div>
+      </div>
+      <div class="tunnel-wire">↓ Verschlüsselte SSH-Verbindung · TCP 22 (Standard)</div>
+      <div class="tunnel-machine">
+        <span class="label">Ubuntu-VM</span>
+        <div class="tunnel-nodes">
+          <div class="tunnel-node"><strong>SSH-Server</strong><small>sshd öffnet die lokale Zielverbindung</small></div>
+          <span class="tunnel-arrow" aria-hidden="true">→</span>
+          <div class="tunnel-node"><strong>Nginx</strong><small>127.0.0.1:8080</small></div>
+          <span class="tunnel-arrow" aria-hidden="true">→</span>
+          <div class="tunnel-node"><strong>Next.js</strong><small>Docker-Portbindung<br>127.0.0.1:3000 → 3000</small></div>
+        </div>
+      </div>
+    </div>
+    <p class="tunnel-caption">Die Antwort läuft denselben Weg zurück. Die SSH-Verbindung schützt den Transport zwischen den Rechnern; auf den jeweiligen Loopback-Schnittstellen läuft HTTP. Ein anderer in SSH konfigurierter Server-Port ist ebenfalls möglich.</p>
+  </div>
+  <div class="panel">
+    <h2>Weshalb ein Tunnel?</h2>
+    <p style="margin-top:10px">127.0.0.1 bedeutet immer «dieser Rechner». Der Browser auf dem Mac kann daher nicht direkt auf 127.0.0.1 der VM zugreifen.</p>
+    <p style="margin-top:12px">SSH nimmt auf dem Mac die Verbindung an und baut auf der VM die zweite lokale Verbindung zu Nginx auf. Die öffentlich erreichbare SSH-Schnittstelle ist der Einstiegspunkt, nicht der Verwaltungsport.</p>
+    <div class="note doc-note">Vor der Kontoeinrichtung antwortet die öffentliche HTTPS-Basisdomain absichtlich mit 404. Ohne Zertifikat bleibt der Tunnel für die Verwaltung erforderlich. Öffentliche App-Subdomains sind ein separater Zugriffspfad.</div>
+  </div>
+</div>
+<div class="doc-stack">
+  <div class="panel">
+    <h2>Tunnel starten</h2>
+    <p style="margin-top:8px">Das Upgrade-Skript startet Setup, Deployment und Prüfung und hält danach den Tunnel automatisch offen:</p>
+    <pre class="command"><code>./scripts/upgrade.sh -i ~/.ssh/pleskito.pem ubuntu@deine-vm</code></pre>
+    <p>Falls die VM bereits eingerichtet ist, kannst du den Tunnel auch einzeln im Terminal öffnen. So arbeitet die letzte Zeile von <a href="#skripte/upgrade.sh">upgrade.sh</a>:</p>
+    <pre class="command"><code>ssh -i ~/.ssh/pleskito.pem -o ExitOnForwardFailure=yes -N \
+  -L 127.0.0.1:8080:127.0.0.1:8080 -- ubuntu@deine-vm</code></pre>
+    <table class="arg-table">
+      <thead><tr><th scope="col">Argument</th><th scope="col">Bedeutung</th></tr></thead>
+      <tbody>
+        <tr><td><code>-i ~/.ssh/pleskito.pem</code></td><td>Optionale private Schlüsseldatei für SSH. Sie bleibt auf dem Mac. Ohne -i gilt die SSH-Konfiguration.</td></tr>
+        <tr><td><code>-o ExitOnForwardFailure=yes</code></td><td>SSH beendet sich, falls es die Weiterleitung nicht einrichten kann, etwa wenn Port 8080 lokal belegt ist. Das garantiert noch nicht, dass die Verwaltungsapp erreichbar ist.</td></tr>
+        <tr><td><code>-N</code></td><td>Keine Befehle und keine interaktive Shell auf der VM. Die Verbindung dient hier ausschliesslich der Weiterleitung.</td></tr>
+        <tr><td><code>-L 127.0.0.1:8080:<wbr>127.0.0.1:8080</code></td><td>Lokale Portweiterleitung: links die Adresse und der Port auf dem Mac, rechts Zieladresse und Zielport aus Sicht der VM. Beide Seiten verwenden zufällig dieselbe Portnummer, sind aber unterschiedliche Rechner. Die Bind-Adresse beschränkt den Listener auf den Mac selbst.</td></tr>
+        <tr><td><code>-- ubuntu@deine-vm</code></td><td>Ende der SSH-Optionen, danach Benutzer und Zielhost (auch ein SSH-Config-Alias ist möglich).</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="doc-grid">
+    <div class="panel">
+      <h2>Erste Anmeldung</h2>
+      <ol>
+        <li>Der Tunnel bleibt im Terminal geöffnet. Im Browser <a href="http://127.0.0.1:8080" target="_blank" rel="noopener">http://127.0.0.1:8080</a> aufrufen.</li>
+        <li>Den TOTP-Schlüssel in eine Authenticator-App übernehmen, ein Passwort mit mindestens 14 Zeichen und den aktuellen Code eingeben.</li>
+        <li>Die acht Wiederherstellungscodes getrennt vom Passwort sichern.</li>
+        <li>Bei gültigem TLS-Zertifikat ist anschliessend auch die Anmeldung über die HTTPS-Basisdomain möglich. Mit Ctrl+C den Tunnel schliessen; die App läuft auf der VM weiter.</li>
+      </ol>
+    </div>
+    <div class="panel">
+      <h2>Wenn es nicht funktioniert</h2>
+      <p><strong>Address already in use:</strong> Einen bereits aktiven Tunnel beenden oder einen anderen lokalen Port verwenden. Der Zielport auf der VM bleibt 8080.</p>
+      <p><strong>Permission denied:</strong> Benutzer, SSH-Schlüssel und Host prüfen. Den Hostschlüssel vor dem Bestätigen verifizieren.</p>
+      <p><strong>Connection refused:</strong> Ist SSH verbunden, aber das Tunnelziel nicht erreichbar, <a href="#skripte/verify-vm.sh">verify-vm.sh</a> ausführen. Nginx auf Port 8080 und den Admin-Container auf Port 3000 prüfen. Bei einem SSH-Verbindungsabbruch muss der Tunnel neu aufgebaut werden.</p>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>SSH-Befehle zur Installation ≠ SSH-Tunnel</h2>
+    <p style="margin-top:8px">Setup, Deployment und Prüfung schicken Befehle oder Daten über SSH zur VM und enden nach der Ausführung. Erst der letzte Befehl in upgrade.sh baut die dauerhafte lokale Portweiterleitung für den Browser auf. SSH-Schlüssel authentisieren den Zugang zur VM; Passwort und TOTP authentisieren den Benutzer in Pleskito. Diese beiden Ebenen ersetzen einander nicht.</p>
+    <div class="links"><a href="#skripte/upgrade.sh">Upgrade-Code ansehen</a><a href="#skripte/setup-vm.sh">Nginx-Konfiguration im Setup ansehen</a><a href="https://github.com/redduc/pleskito/blob/main/scripts/README.md#upgrade-und-erste-anmeldung" target="_blank" rel="noopener">Installationsanleitung ↗</a></div>
+  </div>
+</div>
+</section>
+<section class="doc-page" id="doc-skripte" hidden>
+<h1>Die Installationsskripte</h1>
+<p>Alle Bash-Dateien aus <code>scripts/</code> im aktuellen Repo-Stand, inklusive der mit <code>source</code> eingelesenen Hilfsdateien. Wähle eine Datei im Tab, dann einen farblich markierten Codeblock oder die Erklärung rechts; beide Ansichten bleiben miteinander verbunden.</p>
+<div id="script-tabs" role="tablist" aria-label="Skripte"></div>
+<div id="script-view" role="tabpanel" tabindex="0">
+  <div class="panel script-summary">
+    <div id="script-where" class="label"></div>
+    <h2 id="script-name"></h2>
+    <p id="script-summary"></p>
+    <div class="script-meta"><span id="script-count"></span><a id="script-source" target="_blank" rel="noopener">Originaldatei auf GitHub ↗</a></div>
+  </div>
+  <p class="script-help" id="script-help">Klicke auf einen Block im Code oder eine Erklärung, um die zugehörige Stelle hervorzuheben.</p>
+  <div class="script-layout">
+    <div class="panel code-panel">
+      <div class="viewer-header"><h3>Originalcode</h3><small id="selected-lines"></small></div>
+      <div id="code-lines" class="code-lines" aria-label="Codeblöcke" aria-describedby="script-help"></div>
+    </div>
+    <div class="panel explanation-panel">
+      <div class="viewer-header"><h3>Erklärungen zum Code</h3><small>Blockweise</small></div>
+      <div id="explanation-list" class="explanation-list" aria-label="Erklärungsblöcke"></div>
+    </div>
+  </div>
+</div>
+<p class="doc-footer">Code-Snapshot aus dem Repository vom 17.12.2026. Die Links öffnen die aktuelle Originaldatei; bei späteren Skriptänderungen müssen die eingebetteten Codeblöcke und Zeilenangaben abgeglichen werden. <a href="https://github.com/redduc/pleskito/blob/main/scripts/README.md" target="_blank" rel="noopener">Weitere Betriebsanleitung ↗</a></p>
+</section>
+
 </div>
 <script>
 const groups = {
@@ -83,25 +266,25 @@ const groups = {
 }
 const colors = ['#6654da','#00887b','#2975bf','#b86a16']
 const nodes = {
-  browser:['Browser','Verwaltung & Apps','Der Administrator öffnet die Verwaltungsapp. Besucher erreichen später die freigegebenen Webanwendungen über ihre jeweilige Domain.','Für den ersten Test führt ein SSH-Tunnel vom Mac zum lokalen Port 8080 der VM.',[11,12]],
-  dns:['DNS','Basisdomain','Ein Wildcard-Eintrag wie *.pleskito.clip.ch verweist auf die IP der VM. Jede App kann zusätzliche eigene Domains erhalten.','Geplant. Die Basisdomain ist konfigurierbar. Für den internen Test genügt localhost.',[3,4,5]],
+  browser:['Browser','Verwaltung & Apps','Der Administrator öffnet die Verwaltungsapp. Besucher erreichen später die freigegebenen Webanwendungen über ihre jeweilige Domain.','Für die Ersteinrichtung führt ein SSH-Tunnel vom Mac zum lokalen Port 8080 der VM. Siehe die Seite SSH-Tunnel.',[11,12]],
+  dns:['DNS','Basisdomain','Ein Wildcard-Eintrag wie *.pleskito.clip.ch verweist auf die IP der VM. Jede App kann zusätzliche eigene Domains erhalten.','Die Basisdomain steht in scripts/domain.bash. Für öffentliche App-Routen wird der Wildcard-DNS-Eintrag benötigt; für den Tunnel genügt localhost auf dem Mac.',[3,4,5]],
   registry:['Registry','Docker Hub · GHCR','Eine externe CI-Pipeline baut das App-Image. Docker bezieht es anhand einer Referenz wie nginx:alpine.','Zuerst sind öffentliche Images vorgesehen. Private Registries brauchen eigene Zugangsdaten.',[2,10]],
-  nginx:['Nginx','Reverse Proxy','Nginx ordnet den Hostnamen der passenden App zu und leitet Anfragen an deren Port weiter. HTTPS endet am Proxy.','Das Setup richtet für die Verwaltung 127.0.0.1:8080 → 127.0.0.1:3000 ein. App-Routen folgen später.',[4,5,6]],
-  cert:['Certbot','TLS-Zertifikate','Für das Wildcard-Zertifikat ist eine DNS-01-Prüfung vorgesehen. Eigene Domains benötigen ebenfalls ein passendes Zertifikat.','Setup installiert Certbot und aktiviert den Timer. Die DNS-Anbindung und Erstausstellung sind offen.',[6]],
-  docker:['Docker','Containerbetrieb','Die Engine lädt Images und steuert Container. Beim Austausch einer Instanz bleibt die App-Konfiguration erhalten.','Das Deployment baut und startet die Verwaltung. Die API zur Steuerung weiterer Container ist geplant.',[1,2,9]],
-  admin:['Pleskito','Next.js · Port 3000','Oberfläche und serverseitige Route Handler bilden eine Next.js-App. Sie soll Docker steuern und die Konfiguration in PostgreSQL verwalten.','Die Startseite ist vorhanden. Vor der öffentlichen Freigabe sind Argon2id und TOTP vorgesehen.',[9,11,12]],
-  web:['Web-App','Öffentlich','Eine Beispiel-App lauscht intern auf Port 3000. Nginx verbindet den Hostnamen app1.pleskito.clip.ch mit dem richtigen Container.','Zielbild. Jede App erhält bei Bedarf eine Datenbank und höchstens ein Volume.',[3,4,7,8]],
-  internal:['Interner Dienst','Privates Netzwerk','Eine interne API ist nur für vorgesehene Anwendungen im Docker-Netz erreichbar. Sie erhält keine öffentliche Nginx-Route.','Geplant. Die Erreichbarkeit soll pro App konfigurierbar sein.',[5]],
-  pg:['PostgreSQL','Systemdienst','Eine zentrale PostgreSQL-Instanz läuft direkt auf Ubuntu. Die Verwaltungsdatenbank pleskito speichert später die Soll-Konfiguration der Apps.','Das Setup erstellt die leere Datenbank. Schema und Zugriff aus der Verwaltung folgen später.',[8,9]],
-  db:['App-Datenbank','Optional · In PostgreSQL','Die Verwaltung soll pro App eine eigene Datenbank und einen Benutzer mit passenden Rechten in derselben PostgreSQL-Instanz anlegen.','Geplant. Die App erhält die Verbindung über DATABASE_URL. Zugangsdaten werden als Secrets behandelt.',[8,10]],
-  volume:['Volume','Optional · Bind Mount','Das Host-Verzeichnis /srv/pleskito/volumes/app1/ wird etwa unter /app/data eingebunden. Die Dateien überdauern einen Containerwechsel.','Geplant. Datenbank und Dateien benötigen eigene Sicherungen.',[7,9]]
+  nginx:['Nginx','Reverse Proxy','Nginx ordnet den Hostnamen der passenden App zu und leitet Anfragen an deren Port weiter. HTTPS endet am Proxy.','Für die Verwaltung: 127.0.0.1:8080 → 127.0.0.1:3000. Öffentliche App-Routen werden dynamisch über /api/routing bestimmt.',[4,5,6]],
+  cert:['Certbot','TLS-Zertifikate','Für das Wildcard-Zertifikat ist eine DNS-01-Prüfung vorgesehen. Eigene Domains benötigen ebenfalls ein passendes Zertifikat.','Setup installiert Certbot und erkennt ein vorhandenes gültiges Zertifikat. Ausstellung und Erneuerung per DNS-01 sind manuell; der Timer allein erneuert es nicht.',[6]],
+  docker:['Docker','Containerbetrieb','Die Engine lädt Images und steuert Container. Beim Austausch einer Instanz bleibt die App-Konfiguration erhalten.','Das Deployment baut und startet die Verwaltung. Die Next.js-API verwaltet App-Container über den Docker-Socket; Zugriff darauf ist hoch privilegiert.',[1,2,9]],
+  admin:['Pleskito','Next.js · Port 3000','Oberfläche und serverseitige Route Handler bilden eine Next.js-App. Sie steuert Docker und speichert die Konfiguration in PostgreSQL.','Die Kontoersteinrichtung erfolgt über den SSH-Tunnel. Mit Zertifikat und eingerichtetem Konto ist die öffentliche HTTPS-Anmeldung möglich. Der Live-Test des Upgrades steht laut README noch aus.',[9,11,12]],
+  web:['Web-App','Öffentlich','Eine Beispiel-App lauscht intern auf Port 3000. Nginx verbindet den Hostnamen app1.pleskito.clip.ch mit dem richtigen Container.','App-Bereitstellung und HTTP-Routing sind implementiert. Datenbank, Volume und Update mit Rollback sind im Upgrade enthalten; dessen Live-Prüfung steht noch aus.',[3,4,7,8]],
+  internal:['Interner Dienst','Privates Netzwerk','Eine interne API ist nur für vorgesehene Anwendungen im Docker-Netz erreichbar. Sie erhält keine öffentliche Nginx-Route.','Intern ist voreingestellt. Nur ausdrücklich öffentliche Apps erhalten eine Route über Nginx.',[5]],
+  pg:['PostgreSQL','Systemdienst','Eine zentrale PostgreSQL-Instanz läuft direkt auf Ubuntu. Die Verwaltungsdatenbank pleskito speichert die Soll-Konfiguration der Apps.','Setup erstellt Datenbank, Verwaltungsrolle und Zugriffsregeln. Die Verwaltungsapp nutzt den eingebundenen PostgreSQL-Unix-Socket.',[8,9]],
+  db:['App-Datenbank','Optional · In PostgreSQL','Die Verwaltung kann pro App eine eigene Datenbank und Rolle in derselben PostgreSQL-Instanz anlegen.','Die App erhält DATABASE_URL. Ein systemd-Proxy leitet von docker0:15432 zu PostgreSQL auf 127.0.0.1:5432; Zugangsdaten werden verschlüsselt gespeichert.',[8,10]],
+  volume:['Volume','Optional · Bind Mount','Das Host-Verzeichnis /srv/pleskito/volumes/app1/ wird etwa unter /app/data eingebunden. Die Dateien überdauern einen Containerwechsel.','Das Upgrade unterstützt optionale Bind Mounts. Datenbank und Dateien benötigen eigene Sicherungen.',[7,9]]
 }
 const routes = [
   ['VM-Test','SSH-Tunnel → 127.0.0.1:8080',['browser','nginx','admin'],['Tunnel am Mac öffnen','Anfrage an Port 3000 weiterleiten','Next.js-Startseite anzeigen']],
-  ['Deployment','Geplant · Image aus der Registry',['admin','docker','registry','web'],['Image und Port erfassen','Docker mit dem Pull beauftragen','Image bereitstellen','Container starten und Status prüfen']],
-  ['Webzugriff','Geplant · DNS-Auflösung, danach HTTPS',['browser','dns','nginx','web'],['App-Domain aufrufen','IP-Adresse der VM ermitteln','TLS beenden und Hostnamen zuordnen','Anfrage im App-Container beantworten']],
-  ['Datenbank','Geplant · Interne Verbindung',['admin','pg','db','web'],['Datenbankoption aktivieren','Datenbank und Benutzer anlegen','Zugriff auf die App-Daten gewähren','Verbindung mit DATABASE_URL öffnen']],
-  ['Zertifikat','Geplant · DNS-01',['cert','dns','nginx'],['Validierung anfordern','TXT-Eintrag zur Prüfung setzen','Ausgestelltes Zertifikat verwenden']]
+  ['Deployment','Image aus der Registry',['admin','docker','registry','web'],['Image und Port erfassen','Docker mit dem Pull beauftragen','Image bereitstellen','Container starten und Status prüfen']],
+  ['Webzugriff','DNS-Auflösung, dann HTTP bzw. HTTPS',['browser','dns','nginx','web'],['App-Domain aufrufen','IP-Adresse der VM ermitteln','Bei HTTPS TLS beenden und Hostnamen zuordnen','Anfrage im App-Container beantworten']],
+  ['Datenbank','Interne Verbindung',['admin','pg','db','web'],['Datenbankoption aktivieren','Datenbank und Benutzer anlegen','Zugriff auf die App-Daten gewähren','Verbindung mit DATABASE_URL öffnen']],
+  ['Zertifikat','Manuelle DNS-01-Prüfung',['cert','dns','nginx'],['Validierung anfordern','TXT-Eintrag zur Prüfung setzen','Ausgestelltes Zertifikat verwenden']]
 ]
 const adrFiles = ["ADR-001-container-hosting.md","ADR-002-image-bezug.md","ADR-003-basisdomain.md","ADR-004-dns-routing.md","ADR-005-erreichbarkeit.md","ADR-006-https.md","ADR-007-persistente-daten.md","ADR-008-server-postgresql.md","ADR-009-applikationsmodell.md","ADR-010-konfiguration-und-secrets.md","ADR-011-nextjs-verwaltungsapp.md","ADR-012-authentisierung.md"]
 const byId = id => document.getElementById(id)
@@ -119,7 +302,7 @@ function showRoute(index) {
   const [,edge,steps] = routes[index]
   byId('edge').textContent = edge
   byId('path').textContent = steps.map(key => nodes[key][0]).join(' → ')
-  document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',index===i))
+  document.querySelectorAll('#routes button').forEach((b,i)=>b.setAttribute('aria-pressed',index===i))
   Object.entries(groups).forEach(([group,keys],i)=>{
     byId(group).replaceChildren()
     for (const key of keys) {
@@ -146,5 +329,110 @@ routes.forEach(([label],index)=>{
 })
 showRoute(0)
 </script>
+
+<script id="script-data" type="application/json">[{"name":"upgrade.sh","where":"Vom Mac · Installation / Upgrade","summary":"Führt die drei VM-Skripte nacheinander aus. Prüft bei vorhandenem Zertifikat auch die öffentliche Basisdomain und öffnet am Ende den SSH-Tunnel.","blocks":[[1,4,"Start und Pfade","set -euo pipefail bricht bei Fehlern, nicht gesetzten Variablen und fehlgeschlagenen Pipelines ab. dir enthält den absoluten Skriptordner, domain.bash die gemeinsame Basisdomain."],[5,7,"Installation, Build, Prüfung","Die Aufrufargumente ($@) werden unverändert an Setup, Deployment und Prüfung weitergegeben. Ein Fehler verhindert die nachfolgenden Schritte. Bestehende VM-Daten vor dem Upgrade sichern."],[8,13,"Optionaler externer HTTPS-Test","ssh-args.bash erzeugt die Argumentliste. Ist die Zertifikatsdatei auf der VM vorhanden, fragt curl vom Mac die HTTPS-Basisdomain ab. 404 vor der Kontoeinrichtung und 200 danach gelten als Erfolg. curl prüft TLS standardmässig; ein fehlendes Zertifikat führt zum Überspringen dieses Schritts."],[14,15,"Tunnel offen halten","Die SSH-Verbindung transportiert lokale Anfragen von 127.0.0.1:8080 an 127.0.0.1:8080 auf der VM. -N startet keine Remote-Shell; ExitOnForwardFailure verhindert lautloses Scheitern beim Einrichten der Weiterleitung. Ctrl+C beendet die Verbindung."]],"code":"#!/usr/bin/env bash\nset -euo pipefail\ndir=$(cd \"$(dirname \"$0\")\" && pwd)\nsource \"$dir/domain.bash\"\n\"$dir/setup-vm.sh\" \"$@\"\n\"$dir/deploy-pleskito.sh\" \"$@\"\n\"$dir/verify-vm.sh\" \"$@\"\nsource \"$dir/ssh-args.bash\"\nif ssh \"${ssh_args[@]}\" \"sudo -n test -s /etc/letsencrypt/live/$domain/fullchain.pem\"; then\n    code=$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' \"https://$domain/\")\n    [[ $code == 404 || $code == 200 ]] || { echo \"HTTPS-Prüfung fehlgeschlagen ($code)\" >&2; exit 1; }\n    echo \"HTTPS extern geprüft ($code). Vor der Kontoeinrichtung ist 404 erwartet.\"\nfi\necho 'Verwaltung unter http://127.0.0.1:8080 öffnen. Tunnel mit Ctrl+C schliessen.'\nssh -o ExitOnForwardFailure=yes -N -L 127.0.0.1:8080:127.0.0.1:8080 \"${ssh_args[@]}\"\n","sha":"d20389b6e545d436a803b120f6e849f2fd1f5dfe"},{"name":"setup-vm.sh","where":"Vom Mac gestartet · Änderungen auf Ubuntu","summary":"Installiert die Hostdienste, bereitet PostgreSQL, Host-Schlüssel und Nginx vor. Die eigentlichen Installationsbefehle werden per SSH mit sudo auf der VM ausgeführt.","blocks":[[1,9,"SSH-Einstieg und Voraussetzungen","Die zwei Hilfsdateien laden Domain und SSH-Argumente. Ein quotierter Here-Document (REMOTE) übergibt den Bash-Code unverändert an die VM; die Domain wird dort als $1 übergeben. sudo -n erwartet passwortloses sudo. /etc/os-release stellt sicher, dass Ubuntu verwendet wird."],[10,20,"Hostdienste und Verwaltungsdatenbank","apt-get aktualisiert den Paketindex und installiert Nginx, PostgreSQL, Certbot, Docker mit Buildx, curl und OpenSSL. systemctl startet und aktiviert die Dienste sowie den Certbot-Timer. psql legt die Datenbank pleskito nur an, wenn sie noch fehlt (\\gexec führt die erzeugte SQL-Anweisung aus)."],[21,40,"Host-Schlüssel und Volume-Verzeichnis","Prüft systemd-socket-proxyd und richtet die Gruppe pleskito-keys sowie geschützte Verzeichnisse ein. key dient der Verschlüsselung, pg dem Verwaltungs-DB-Zugang. Nur fehlende Dateien erhalten 32 zufällige Bytes als Hexwert. Besteht schon ein Administratorkonto ohne Schlüssel, bricht das Skript ab – Wiederherstellung statt neuer Schlüssel."],[41,52,"PostgreSQL-Verwaltungsrolle","Liest das generierte Datenbankpasswort und setzt SCRAM-SHA-256. pleskito_mgr erhält LOGIN, CREATEDB und CREATEROLE sowie die nötigen Rechte in pleskito. PUBLIC verliert dort die allgemeinen Datenbankrechte. Diese privilegierte Rolle ist nur für die Verwaltung bestimmt; das Passwort wird danach aus der lokalen Shell-Umgebung entfernt."],[53,73,"Zugriff auf PostgreSQL begrenzen","Ermittelt die tatsächliche pg_hba.conf. Neue Regeln stehen vor den vorhandenen: Verwaltung lokal per Unix-Socket, App-Rollen pl_\u003c32 Hex-Zeichen> per Loopback mit SCRAM nur zur gleichnamigen Datenbank. Andere TCP-Zugriffe dieser Rollen werden abgelehnt. Erstellt eine Sicherung, prüft die Syntax und lädt die Regeln neu. Die Markerzeile verhindert doppeltes Einfügen."],[74,98,"DB-Zugang über Docker-Bridge","Liest das Gateway der Standard-Bridge und erstellt zwei systemd-Units. Der Socket lauscht auf der docker0-Adresse an Port 15432; bei Verbindungen startet der Proxy zu PostgreSQL auf 127.0.0.1:5432. Die Datenbank muss dadurch nicht direkt an einer öffentlichen IP lauschen. Die Verwaltung nutzt separat den Unix-Socket."],[99,126,"Bestehendes Zertifikat prüfen","Sichert die derzeitige Pleskito-Nginx-Datei temporär. Prüft Zertifikatsdateien, Ablaufdatum sowie beide DNS-Namen (Basisdomain und Wildcard) und berechnet das Ablaufdatum als Unix-Zeit. Eine bestehende HTTPS-Konfiguration wird nicht absichtlich durch HTTP ersetzt, wenn ihr Zertifikat plötzlich fehlt."],[127,144,"Lokaler Admin-Reverse-Proxy","Erzeugt den lokalen Nginx-Server auf 127.0.0.1:8080. Anfragen gehen an 127.0.0.1:3000, wo später der Admin-Container antwortet. Der öffentliche Netzwerkadapter ist für Port 8080 nicht beteiligt. Nginx ergänzt Header, inklusive später eingesetztem Zertifikatsablaufdatum. Das ist das Ziel des SSH-Tunnels."],[145,185,"Öffentliche Verwaltung mit HTTPS","Wenn ein gültiges Zertifikat erkannt wurde, leitet Nginx Port 80 auf HTTPS um und nutzt die Zertifikatsdateien des Hosts. Ein interner auth_request an /api/ready prüft vor dem Zugriff, ob das Administratorkonto eingerichtet ist. Bei 403 erscheint öffentlich 404. Die eigentliche Anmeldung erfolgt weiter in Next.js."],[186,210,"Öffentliche App-Subdomains","Konfiguriert bei gültigem Zertifikat einen Wildcard-Virtual-Host auf 443 und HTTP-Weiterleitung mit Status 308. Andernfalls antwortet die Basisdomain mit 404 und öffentliche App-Subdomains werden für Tests über Port 80 bedient. Hier beginnt die App-Konfiguration, die der nächste Block vervollständigt."],[211,240,"Dynamische Routing-Entscheidung","Vor jeder App-Anfrage fragt Nginx intern /api/routing mit dem ursprünglichen Hostnamen ab. X-Pleskito-Port liefert bei erfolgreicher Entscheidung den aktuellen lokalen Port der App. Nginx leitet dorthin weiter; 403 wird zu 404. Die Routen benötigen dadurch keine separate Konfigurationsdatei je App, hängen aber von Admin und Docker ab."],[241,257,"Nginx aktivieren und prüfen","Ersetzt die Platzhalter für Domain und Zertifikatsablauf, installiert die Konfigurationsdatei und prüft sie mit nginx -t. Bei fehlgeschlagenem Test oder Reload wird die alte Datei zurückkopiert bzw. die neue entfernt; das Skript meldet einen Fehler. Certbot wird hier nicht zur Ausstellung eines Zertifikats aufgerufen. Die DNS-Validierung und Erneuerung müssen separat erfolgen."]],"code":"#!/usr/bin/env bash\nset -euo pipefail\n# Gemeinsame SSH-Argumente vor dem ersten Remote-Aufruf laden.\nsource \"$(dirname \"$0\")/ssh-args.bash\"\nsource \"$(dirname \"$0\")/domain.bash\"\nssh \"${ssh_args[@]}\" \"sudo -n bash -se -- $domain\" \u003c\u003c'REMOTE'\nset -uo pipefail\nsource /etc/os-release\n[[ $ID == ubuntu ]] || { echo 'Ubuntu erforderlich' >&2; exit 1; }\nexport DEBIAN_FRONTEND=noninteractive\napt-get update\napt-get install -y nginx postgresql certbot docker.io docker-buildx curl openssl\ndocker buildx version\nsystemctl enable --now docker nginx postgresql\nsystemctl enable --now certbot.timer\nrunuser -u postgres -- psql -X -v ON_ERROR_STOP=1 \u003c\u003c'SQL'\nSELECT 'CREATE DATABASE pleskito'\nWHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'pleskito') \\gexec\nSQL\n\n# Host-Schlüssel bleiben ausserhalb von Docker-Images, Git und PostgreSQL.\nproxy=/usr/lib/systemd/systemd-socket-proxyd\n[[ -x $proxy ]] || proxy=/lib/systemd/systemd-socket-proxyd\ntest -x \"$proxy\" || { echo \"systemd-socket-proxyd fehlt.\" >&2; exit 1; }\ngetent group pleskito-keys >/dev/null || groupadd --system pleskito-keys\nkeys=/etc/pleskito\nif [[ ! -s $keys/key ]] && [[ $(runuser -u postgres -- psql -XAt -d pleskito -c \"SELECT to_regclass('public.administrator') IS NOT NULL\") == t ]]; then\n    echo 'Bestehende Datenbank ohne Schlüssel. /etc/pleskito aus Sicherung wiederherstellen.' >&2\n    exit 1\nfi\ninstall -d -m 0750 -o root -g pleskito-keys \"$keys\"\ninstall -d -m 0700 /srv/pleskito/volumes\nfor file in key pg; do\n    if [[ ! -e $keys/$file ]]; then\n        (umask 077; openssl rand -hex 32 > \"$keys/$file\")\n    fi\n    grep -Eq '^[0-9a-f]{64}$' \"$keys/$file\"\n    chown root:pleskito-keys \"$keys/$file\"\n    chmod 0640 \"$keys/$file\"\ndone\nexport PL_PG=\"$(cat \"$keys/pg\")\"\nrunuser -u postgres -- psql -X -v ON_ERROR_STOP=1 -d pleskito \u003c\u003c'SQL'\n\\getenv secret PL_PG\nSET password_encryption = 'scram-sha-256';\nSELECT 'CREATE ROLE pleskito_mgr LOGIN CREATEDB CREATEROLE'\nWHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname='pleskito_mgr') \\gexec\nALTER ROLE pleskito_mgr PASSWORD :'secret';\nREVOKE ALL ON DATABASE pleskito FROM PUBLIC;\nGRANT CONNECT ON DATABASE pleskito TO pleskito_mgr;\nGRANT USAGE, CREATE ON SCHEMA public TO pleskito_mgr;\nSQL\nunset PL_PG\nhba=$(runuser -u postgres -- psql -XAt -c 'SHOW hba_file')\nif ! grep -q '^# Pleskito access v1$' \"$hba\"; then\n    rules=$(mktemp)\n    cat > \"$rules\" \u003c\u003c'RULES'\n# Pleskito access v1\nlocal pleskito pleskito_mgr scram-sha-256\nhost all pleskito_mgr all reject\nhost sameuser /^pl_[a-f0-9]{32}$ 127.0.0.1/32 scram-sha-256\nhost all /^pl_[a-f0-9]{32}$ all reject\nRULES\n    cat \"$hba\" >> \"$rules\"\n    cp -p \"$hba\" \"$hba.pleskito.bak\"\n    cat \"$rules\" > \"$hba\"\n    rm \"$rules\"\n    if [[ $(runuser -u postgres -- psql -XAt -c 'SELECT count(*) FROM pg_hba_file_rules WHERE error IS NOT NULL') != 0 ]]; then\n        cp -p \"$hba.pleskito.bak\" \"$hba\"\n        echo 'PostgreSQL-Zugriffsregeln ungültig.' >&2\n        exit 1\n    fi\n    runuser -u postgres -- psql -XAt -c 'SELECT pg_reload_conf()'\nfi\n# Nur über die lokale Docker-Bridge. PostgreSQL bleibt auf Loopback.\ngateway=$(docker network inspect bridge --format '{{(index .IPAM.Config 0).Gateway}}')\n[[ $gateway =~ ^[0-9.]+$ ]]\ncat > /etc/systemd/system/pleskito-db.socket \u003c\u003cUNIT\n[Unit]\nAfter=docker.service\nRequires=docker.service\n[Socket]\nListenStream=$gateway:15432\nBindToDevice=docker0\n[Install]\nWantedBy=multi-user.target\nUNIT\ncat > /etc/systemd/system/pleskito-db.service \u003c\u003cUNIT\n[Unit]\nAfter=postgresql.service\nRequires=pleskito-db.socket\n[Service]\nExecStart=$proxy 127.0.0.1:5432\nDynamicUser=yes\nNoNewPrivileges=yes\nUNIT\nsystemctl daemon-reload\nsystemctl enable --now pleskito-db.socket\n\nsite=/etc/nginx/conf.d/pleskito.conf\ntmp=$(mktemp -d)\ntrap 'rm -rf \"$tmp\"' EXIT\nif [[ -f $site ]]; then cp \"$site\" \"$tmp/previous\"; fi\n# Das Zertifikat bleibt auf dem Host. Nginx liefert nur das Ablaufdatum an das Dashboard.\ncertdir=\"/etc/letsencrypt/live/$1\"\nchain=\"$certdir/fullchain.pem\"\nkey=\"$certdir/privkey.pem\"\nexpiry=0\nif [[ -e $certdir || -L $certdir ]]; then\n    if [[ ! -s $chain || ! -s $key ]] || ! openssl x509 -in \"$chain\" -checkend 0 -noout; then\n        echo \"Unvollständiges oder abgelaufenes Zertifikat in $certdir\" >&2\n        exit 1\n    fi\n    names=$(openssl x509 -in \"$chain\" -noout -ext subjectAltName)\n    for host in \"$1\" \"*.$1\"; do\n        if ! tr ',' '\\n' \u003c\u003c\u003c\"$names\" | sed 's/^ *//' | grep -Fx \"DNS:$host\" >/dev/null; then\n            echo \"Zertifikat deckt $host nicht ab.\" >&2\n            exit 1\n        fi\n    done\n    end=$(openssl x509 -in \"$chain\" -enddate -noout)\n    expiry=$(date -u -d \"${end#notAfter=}\" +%s)\nelif [[ -f $site ]] && grep -q 'listen 443 ssl' \"$site\"; then\n    echo 'Zertifikat fehlt. Bestehende HTTPS-Konfiguration bleibt erhalten.' >&2\n    exit 1\nfi\n\ncat > \"$tmp/site\" \u003c\u003c'NGINX'\nserver {\n    listen 127.0.0.1:8080;\n    server_name localhost;\n    location / {\n        proxy_pass http://127.0.0.1:3000;\n        proxy_set_header Host $http_host;\n        proxy_read_timeout 300s;\n        add_header X-Frame-Options DENY always;\n        proxy_hide_header X-Pleskito-Expiry;\n        add_header X-Pleskito-Expiry CERT_EXPIRY always;\n        proxy_set_header X-Forwarded-Proto $scheme;\n        proxy_set_header X-Real-IP $remote_addr;\n    }\n}\n\n\nNGINX\nif (( expiry > 0 )); then\n    cat >> \"$tmp/site\" \u003c\u003c'NGINX'\nserver {\n    listen 80;\n    server_name BASE_DOMAIN;\n    return 308 https://BASE_DOMAIN$request_uri;\n}\n\nserver {\n    listen 443 ssl;\n    ssl_certificate /etc/letsencrypt/live/BASE_DOMAIN/fullchain.pem;\n    ssl_certificate_key /etc/letsencrypt/live/BASE_DOMAIN/privkey.pem;\n    ssl_protocols TLSv1.2 TLSv1.3;\n    server_name BASE_DOMAIN;\n    if ($host != BASE_DOMAIN) { return 404; }\n    add_header X-Frame-Options DENY always;\n    add_header X-Content-Type-Options nosniff always;\n    add_header X-Pleskito-Expiry CERT_EXPIRY always;\n    location = /_account {\n        internal;\n        proxy_pass http://127.0.0.1:3000/api/ready;\n        proxy_method GET;\n        proxy_pass_request_headers off;\n        proxy_pass_request_body off;\n        proxy_set_header Content-Length \"\";\n        proxy_set_header Host localhost;\n    }\n    location / {\n        auth_request /_account;\n        error_page 403 =404 @locked;\n        proxy_pass http://127.0.0.1:3000;\n        proxy_set_header Host BASE_DOMAIN;\n        proxy_set_header X-Forwarded-Host BASE_DOMAIN;\n        proxy_set_header X-Forwarded-Proto https;\n        proxy_set_header X-Real-IP $remote_addr;\n        proxy_set_header X-Forwarded-For $remote_addr;\n        proxy_read_timeout 300s;\n    }\n    location @locked { return 404; }\n}\n\nserver {\n    listen 80;\n    server_name *.BASE_DOMAIN;\n    return 308 https://$host$request_uri;\n}\n\nserver {\n    listen 443 ssl;\n    ssl_certificate /etc/letsencrypt/live/BASE_DOMAIN/fullchain.pem;\n    ssl_certificate_key /etc/letsencrypt/live/BASE_DOMAIN/privkey.pem;\n    ssl_protocols TLSv1.2 TLSv1.3;\n    server_name *.BASE_DOMAIN;\nNGINX\nelse\n    cat >> \"$tmp/site\" \u003c\u003c'NGINX'\nserver {\n    listen 80;\n    server_name BASE_DOMAIN;\n    return 404;\n}\nserver {\n    listen 80;\n    server_name *.BASE_DOMAIN;\nNGINX\nfi\ncat >> \"$tmp/site\" \u003c\u003c'NGINX'\n\n    # Nur der interne Subrequest fragt den aktuellen Docker-Port ab.\n    location = /_pleskito_lookup {\n        internal;\n        proxy_pass http://127.0.0.1:3000/api/routing;\n        proxy_method GET;\n        proxy_pass_request_body off;\n        proxy_pass_request_headers off;\n        proxy_set_header Content-Length \"\";\n        proxy_set_header Host localhost;\n        proxy_set_header X-Pleskito-Host $host;\n        proxy_read_timeout 5s;\n    }\n\n    location / {\n        auth_request /_pleskito_lookup;\n        auth_request_set $app_port $upstream_http_x_pleskito_port;\n        error_page 403 =404 @unpublished;\n        proxy_pass http://127.0.0.1:$app_port;\n        proxy_ignore_headers X-Accel-Redirect;\n        proxy_set_header Host $host;\n        proxy_set_header X-Real-IP $remote_addr;\n        proxy_set_header X-Forwarded-For $remote_addr;\n        proxy_set_header X-Forwarded-Host $host;\n        proxy_set_header X-Forwarded-Proto $scheme;\n    }\n    location @unpublished { return 404; }\n}\nNGINX\nsed -i \"s/BASE_DOMAIN/$1/g; s/CERT_EXPIRY/$expiry/g\" \"$tmp/site\"\ninstall -m 644 \"$tmp/site\" \"$site\"\nif ! nginx -t || ! systemctl reload nginx; then\n    if [[ -f $tmp/previous ]]; then\n        cp \"$tmp/previous\" \"$site\"\n    else\n        rm -f \"$site\"\n    fi\n    exit 1\nfi\nif (( expiry > 0 )); then\n    echo \"HTTPS aktiv für *.$1 bis ${end#notAfter=}. Zertifikat manuell erneuern.\"\nelse\n    echo 'Kein Zertifikat vorhanden. Öffentliche Apps verwenden HTTP.'\nfi\necho 'VM vorbereitet. Weiter mit deploy-pleskito.sh.'\nREMOTE\n","sha":"4251894bffc0592aa27ffd0312026792d042d84f"},{"name":"deploy-pleskito.sh","where":"Vom Mac gestartet · Docker-Build auf der VM","summary":"Überträgt den Admin-Quellcode als Tar-Stream per SSH, baut ein Image auf der VM und ersetzt den Verwaltungscontainer mit einer Startprüfung.","blocks":[[1,6,"Build-Kontext auswählen","Aktiviert strikte Fehlerbehandlung, lädt SSH-Argumente und Domain und wechselt ins Verzeichnis admin. Der Build findet damit nicht versehentlich im gesamten Repository statt."],[7,10,"Image remote bauen","tar sendet nur die aufgeführten Build-Eingaben per Standardausgabe; SSH leitet sie an Docker Buildx auf der VM weiter. --load importiert das Image in die lokale Docker Engine der VM, -q liefert dessen ID. Der reguläre Ausdruck verlangt eine SHA-256-Image-ID; lokale Schlüsseldateien werden nicht mitgesendet."],[11,21,"Deployment serialisieren","Ein zweiter SSH-Aufruf übergibt Image-ID und Domain an sudo Bash. flock sperrt die Deployment-Datei, um zwei gleichzeitige Containerwechsel zu verhindern. Falls ein früherer Container mit -previous noch existiert, muss dieser erst geprüft werden. So wird er nicht stillschweigend überschrieben."],[22,30,"Netz und alten Container vorbereiten","Prüft den Docker-Socket und ermittelt seine numerische Gruppen-ID. Das Management-Netz entsteht nur, wenn es fehlt. Der vorhandene Admin-Container wird erst anhand seines Labels geprüft und dann umbenannt, damit der bisherige Name für die neue Instanz frei wird."],[31,41,"Rollback bei Fehlern","Registriert die Funktion rollback als EXIT-Trap: Bei einem Fehler wird ein neu erzeugter Admin-Container entfernt und der alte – falls vorhanden – wieder zum ursprünglichen Namen zurückbenannt und gestartet. Dann stoppt das Skript die Altversion. Das ist ein Container-Rollback, kein Datenbank- oder Host-Rollback."],[42,48,"Neuen Verwaltungscontainer starten","Startet die neue Version mit Neustartregel, Management-Netz, Domain und ergänzenden Gruppen. Host-Schlüssel und PostgreSQL-Socket sind read-only gemountet, der Docker-Socket erlaubt weitreichende Docker-Verwaltung. Port 3000 wird explizit nur auf dem Loopback der VM veröffentlicht; Nginx ist der vorgelagerte Proxy."],[49,61,"End-to-End-Startprüfung","Prüft bis zu 30-mal über Nginx auf Port 8080 die Startseite und /api/health. Bei Erfolg deaktiviert es den EXIT-Trap und entfernt die Altversion. Sonst endet das Skript mit Exitcode 1, was den Rollback auslöst. Beim Containerwechsel kann es eine kurze Unterbrechung geben."]],"code":"#!/usr/bin/env bash\nset -euo pipefail\n# Gemeinsame SSH-Argumente vor dem ersten Remote-Aufruf laden.\nsource \"$(dirname \"$0\")/ssh-args.bash\"\nsource \"$(dirname \"$0\")/domain.bash\"\ncd \"$(dirname \"$0\")/../admin\"\n# Nur die versionierten Build-Eingaben des aktuellen Grundgerüsts übertragen.\nimage=$(COPYFILE_DISABLE=1 tar -cf - Dockerfile package.json package-lock.json tsconfig.json app |\n    ssh \"${ssh_args[@]}\" 'sudo -n docker buildx build --builder default --load -q -t pleskito-admin:candidate -')\n[[ $image =~ ^sha256:[a-f0-9]{64}$ ]] || { echo 'Ungültige Image-ID' >&2; exit 1; }\nssh \"${ssh_args[@]}\" \"sudo -n bash -se -- $image $domain\" \u003c\u003c'REMOTE'\nset -uo pipefail\nexec 9>/run/lock/pleskito-deploy.lock\nflock -n 9 || { echo 'Deployment läuft bereits.' >&2; exit 1; }\nname=pleskito-admin\nprevious=$name-previous\nimage=$1\nif docker container inspect \"$previous\" >/dev/null 2>&1; then\n    echo \"Bitte den vorherigen Container $previous prüfen.\" >&2\n    exit 1\nfi\ntest -S /var/run/docker.sock\nsocket_group=$(stat -c %g /var/run/docker.sock)\ndocker network inspect pleskito-management >/dev/null 2>&1 || docker network create pleskito-management\nhad_old=false\nif docker container inspect \"$name\" >/dev/null 2>&1; then\n    test \"$(docker inspect -f '{{index .Config.Labels \"pleskito.role\"}}' \"$name\")\" = admin\n    docker rename \"$name\" \"$previous\"\n    had_old=true\nfi\nrollback() {\n    if [[ $(docker inspect -f '{{index .Config.Labels \"pleskito.role\"}}' \"$name\" 2>/dev/null || true) == admin ]]; then\n        docker rm -f \"$name\"\n    fi\n    if $had_old; then\n        docker rename \"$previous\" \"$name\"\n        docker start \"$name\"\n    fi\n}\ntrap rollback EXIT\nif $had_old; then docker stop \"$previous\"; fi\ndocker run -d --name \"$name\" --label pleskito.role=admin --restart unless-stopped \\\n    --group-add \"$(stat -c %g /etc/pleskito)\" \\\n    --mount type=bind,source=/etc/pleskito,target=/run/pleskito,readonly \\\n    --mount type=bind,source=/var/run/postgresql,target=/var/run/postgresql,readonly \\\n    --env \"PLESKITO_DOMAIN=$2\" --network pleskito-management --group-add \"$socket_group\" \\\n    --mount type=bind,source=/var/run/docker.sock,target=/var/run/docker.sock \\\n    -p 127.0.0.1:3000:3000 \"$image\"\nfor attempt in {1..30}; do\n    if curl -fs --max-time 3 http://127.0.0.1:8080/ | grep -i 'pleskito' >/dev/null &&\n       curl -fs --max-time 3 http://127.0.0.1:8080/api/health >/dev/null; then\n        trap - EXIT\n        if $had_old; then docker rm \"$previous\"; fi\n        echo 'Pleskito antwortet über Nginx.'\n        exit 0\n    fi\n    sleep 1\ndone\necho 'Startprüfung fehlgeschlagen.' >&2\nexit 1\nREMOTE\n","sha":"2d624b6c9595ac8f52e1c605acb60bd2e2d63a4d"},{"name":"verify-vm.sh","where":"Vom Mac gestartet · Prüfungen auf der VM","summary":"Prüft die Hostdienste, die Verwaltungsapp, Datenbankzugänge, Anmeldeschutz und HTTP/HTTPS-Routing. Alle Prüfungen werden gesammelt und mit einem gemeinsamen Exitcode gemeldet.","blocks":[[1,18,"Prüfrahmen","SSH startet das Prüfskript auf der VM mit sudo. Anders als beim Setup wird remote kein -e verwendet, damit die Funktion check auch nach einer fehlgeschlagenen Prüfung den nächsten Test ausführt. failed merkt sich jeden Fehler und die Ausgabe nennt OK oder FAIL."],[19,28,"Hostdienste und HTTP-Endpunkte","Prüft Docker, Buildx, Nginx-Syntax, PostgreSQL, Certbot und Timer. Die Anwendung muss sowohl direkt auf Port 3000 als auch über Nginx auf 8080 antworten. /api/health prüft die Verwaltungs-DB und Docker; zusätzlich muss der systemd-Socket für App-Datenbanken aktiv sein."],[29,42,"PostgreSQL von einem Container erreichen","Startet aus dem Admin-Image kurz einen Testcontainer im Standard-Bridge-Netz. --add-host löst pleskito-db zum Host-Gateway auf. Node öffnet Port 15432 und sendet eine PostgreSQL-SSLRequest; die erwartete Antwort N oder S bestätigt den Protokollpfad bis zur Datenbank. Das prüft noch keine Anmeldung mit App-Zugangsdaten."],[43,46,"Nicht angemeldete API-Anfrage","Ruft /api/containers ohne Sitzung auf. Erwartet HTTP 401. Damit wird ein konkreter Anmeldeschutz geprüft, nicht ein vollständiges Security-Audit."],[47,57,"Reservierte Subdomain und Redirect","reserved_host erzwingt mittels curl --resolve die Verbindung zur lokalen VM statt externem DNS und erwartet für admin.\u003cDomain> 404. redirect prüft den exakten 308-Ziel-URL inklusive Pfad und Query. Dadurch ist der lokale Routingtest unabhängig vom öffentlichen DNS."],[58,70,"Zertifikatsabhängiger Test und Ergebnis","Mit Zertifikatsdatei werden Redirect, HTTPS-Routing und Ablaufdatum geprüft. checkend 2592000 meldet eine Warnung bei bis zu 30 Tagen Restlaufzeit. Ohne Zertifikat bleibt es beim HTTP-Routing-Test. exit \"$failed\" liefert 0, wenn alle Checks erfolgreich waren, sonst 1."]],"code":"#!/usr/bin/env bash\nset -euo pipefail\n# Gemeinsame SSH-Argumente vor dem ersten Remote-Aufruf laden.\nsource \"$(dirname \"$0\")/ssh-args.bash\"\nsource \"$(dirname \"$0\")/domain.bash\"\nssh \"${ssh_args[@]}\" \"sudo -n bash -s -- $domain\" \u003c\u003c'REMOTE'\nset -uo pipefail\nfailed=0\ncheck() {\n    local title=$1\n    shift\n    if \"$@\" >/dev/null; then\n        echo \"OK   $title\"\n    else\n        echo \"FAIL $title\" >&2\n        failed=1\n    fi\n}\ncheck Docker docker info\ncheck Buildx docker buildx version\ncheck Nginx nginx -t\ncheck PostgreSQL runuser -u postgres -- psql -X -d pleskito -c 'SELECT 1'\ncheck Certbot certbot --version\ncheck Certbot-Timer systemctl is-active certbot.timer\ncheck Verwaltungsapp curl -fsS --max-time 5 http://127.0.0.1:3000/\ncheck Reverse-Proxy curl -fsS --max-time 5 http://127.0.0.1:8080/\ncheck Verwaltung-DB-Docker curl -fsS --max-time 5 http://127.0.0.1:8080/api/health\ncheck App-Datenbankzugang systemctl is-active pleskito-db.socket\nbridge_check() {\n    local image\n    image=$(docker inspect -f '{{.Image}}' pleskito-admin) || return 1\n    docker run --rm --network bridge --add-host pleskito-db:host-gateway \"$image\" node -e '\n        const socket = require(\"node:net\").connect(15432, \"pleskito-db\", () => {\n            socket.write(Buffer.from([0,0,0,8,4,210,22,47]))\n        })\n        socket.setTimeout(5000, () => process.exit(1))\n        socket.on(\"error\", () => process.exit(1))\n        socket.on(\"end\", () => process.exit(1))\n        socket.once(\"data\", data => process.exit([\"N\",\"S\"].includes(data.toString()) ? 0 : 1))\n    '\n}\ncheck PostgreSQL-Bridge bridge_check\nunauthenticated() {\n    [[ $(curl -sS --max-time 5 -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/api/containers) == 401 ]]\n}\ncheck Anmeldeschutz unauthenticated\n# Die reservierte Subdomain hat keine App und muss nach dem Routing 404 liefern.\nreserved_host() {\n    local protocol=$1 port=$2 host=admin.$3 code\n    code=$(curl --noproxy '*' --resolve \"$host:$port:127.0.0.1\" -sS --max-time 5 -o /dev/null -w '%{http_code}' \"$protocol://$host/\") || return 1\n    [[ $code == 404 ]]\n}\nredirect() {\n    local result\n    result=$(curl --noproxy '*' -sS --max-time 5 -o /dev/null -w '%{http_code} %{redirect_url}' -H \"Host: admin.$1\" 'http://127.0.0.1/test?q=1') || return 1\n    [[ $result == \"308 https://admin.$1/test?q=1\" ]]\n}\nchain=\"/etc/letsencrypt/live/$1/fullchain.pem\"\nif [[ -s $chain ]]; then\n    check HTTP-Redirect redirect \"$1\"\n    check HTTPS-Routing reserved_host https 443 \"$1\"\n    check Zertifikat openssl x509 -in \"$chain\" -noout -checkend 0\n    if ! openssl x509 -in \"$chain\" -noout -checkend 2592000 >/dev/null; then\n        echo 'WARN Zertifikat innerhalb von 30 Tagen fällig oder abgelaufen. Manuell erneuern.'\n    fi\nelse\n    check HTTP-Routing reserved_host http 80 \"$1\"\nfi\nexit \"$failed\"\nREMOTE\n","sha":"f1ac3f348760da8865c23193eb7ddfee51b0ae0e"},{"name":"test-admin.sh","where":"Lokal · Integrationstest der Admin-App","summary":"Erzeugt eine isolierte temporäre PostgreSQL-Instanz mit eigenen Schlüsseln. Testet die gebaute Admin-App mit der simulierten Docker-API, nicht die laufende VM.","blocks":[[1,8,"Abgeschottete Testumgebung","Wechselt nach admin, setzt Loopback-Adresse, Test-Port 57329 und PLESKITO_TEST=1. Entfernt mehrere geerbte PostgreSQL-Konfigurationen, erstellt ein temporäres Verzeichnis und verwendet es für Testschlüssel. Vorab muss die Next.js-App gebaut sein; der Test darf keine Produktivdatenbank verwenden."],[9,15,"Aufräumen","Eine EXIT-Trap stoppt den temporären PostgreSQL-Server, falls dessen PID-Datei existiert, und löscht den temporären Ordner. Produktivdaten werden dafür nicht adressiert."],[16,20,"Separate Schlüssel und Datenbankinstanz","Generiert drei zufällige Werte für Verwaltungs-DB, Verschlüsselung und den Test-Superuser. initdb initialisiert einen neuen UTF-8-Datenbankcluster mit SCRAM-Passwortschutz ausschliesslich im temporären Verzeichnis."],[21,25,"Zugriffsregeln aus dem Setup übernehmen","Kopiert die einschlägigen App-Rollenregeln aus setup-vm.sh vor die Standardregeln des Testclusters. Startet diesen mit pg_ctl nur auf 127.0.0.1:57329 und ohne Unix-Socket. So sind die Rollenregeln des echten Setups Teil des Tests, obwohl der Testmanager TCP verwendet."],[26,42,"Testdatenbank und Rolle anlegen","Der eingebettete JavaScript-Code nutzt das pg-Paket, verbindet sich als Test-Superuser und erstellt pleskito sowie pleskito_mgr. Er gewährt die nötigen Schema-Rechte; das Testpasswort stammt aus der temporären Schlüsseldatei. Danach wird PGPASSWORD entfernt."],[43,43,"Tests ausführen","Node führt tests/containers.mjs über seinen eingebauten Test-Runner aus. Die Tests verwenden die vorbereitete lokale Datenbank und simulierte Docker-API. Anschliessend greift die EXIT-Trap; kein Deployment auf die VM."]],"code":"#!/usr/bin/env bash\n# Start a disposable PostgreSQL cluster. Never use a configured production database.\nset -euo pipefail\ncd \"$(dirname \"$0\")/../admin\"\nexport PGHOST=127.0.0.1 PGPORT=57329 PLESKITO_TEST=1\nunset PGSERVICE PGSERVICEFILE PGOPTIONS PGDATABASE PGUSER\ntmp=$(mktemp -d)\nexport PLESKITO_KEYS=\"$tmp\"\ncleanup() {\n    if [[ -f $tmp/data/postmaster.pid ]]; then\n        pg_ctl -D \"$tmp/data\" -m immediate stop\n    fi\n    rm -rf \"$tmp\"\n}\ntrap cleanup EXIT\nopenssl rand -hex 32 > \"$tmp/pg\"\nopenssl rand -hex 32 > \"$tmp/key\"\nopenssl rand -hex 32 > \"$tmp/postgres\"\nexport PGPASSWORD=\"$(cat \"$tmp/postgres\")\"\ninitdb -D \"$tmp/data\" -U postgres --pwfile=\"$tmp/postgres\" -A scram-sha-256 --no-locale -E UTF8 >/dev/null\n# Test the same app role restrictions. The test admin uses TCP on loopback instead of a host socket.\nsed -n '/^host sameuser /p; /^host all \\/\\^pl_/p' ../scripts/setup-vm.sh > \"$tmp/access\"\ncat \"$tmp/data/pg_hba.conf\" >> \"$tmp/access\"\ncat \"$tmp/access\" > \"$tmp/data/pg_hba.conf\"\npg_ctl -D \"$tmp/data\" -l \"$tmp/log\" -o '-k \"\" -p 57329 -h 127.0.0.1' start\nnode - \u003c\u003c'JS'\nconst {Client}=require('pg')\nconst password=require('node:fs').readFileSync(process.env.PLESKITO_KEYS+'/pg','utf8').trim()\nasync function prepare(){\n const admin=new Client({user:'postgres',database:'postgres'})\n await admin.connect()\n await admin.query('create database pleskito')\n await admin.query(\"create role pleskito_mgr login createdb createrole password '\"+password+\"'\")\n await admin.end()\n const db=new Client({user:'postgres',database:'pleskito'})\n await db.connect()\n await db.query('GRANT CREATE, USAGE ON SCHEMA public TO pleskito_mgr')\n await db.end()\n}\nprepare()\nJS\nunset PGPASSWORD\nnode --test tests/containers.mjs\n","sha":"6ed7a57a4056a2e1d67b185abc155cfce618c383"},{"name":"ssh-args.bash","where":"Hilfsdatei · Wird mit source geladen","summary":"Normalisiert die Argumente der VM-Skripte. Das Skript wird nicht als eigener Prozess gestartet, sondern definiert ssh_args in der aufrufenden Bash.","blocks":[[1,6,"Einheitliche Aufrufhilfe","Die Funktion usage gibt die unterstützte Syntax aus und signalisiert einen Aufruffehler mit Exitcode 2. ${0##*/} entfernt den Pfad des aufrufenden Skripts."],[7,14,"Optionalen SSH-Schlüssel prüfen","Beginnt mit einem leeren Array. Bei -i müssen genau drei Argumente vorliegen; die Schlüsseldatei muss existieren und lesbar sein. Ohne -i wird die standardmässige SSH-Konfiguration verwendet."],[15,18,"Pfad und Argumente normalisieren","Ein relativer Schlüsselpfad wird in einen absoluten Pfad umgewandelt, bevor ein Skript später das Verzeichnis wechseln kann. Die Argumente bleiben als Array erhalten, sodass Leerzeichen im Pfad korrekt behandelt werden. shift 2 entfernt -i und die Datei aus den Positionsargumenten."],[19,20,"SSH-Ziel übernehmen","Es muss genau ein nicht-leeres Ziel übrig sein, das nicht mit einem Bindestrich beginnt. -- beendet die Optionsliste von SSH; danach steht der Host oder der SSH-Alias. Die aufrufenden Skripte verwenden das Array mit \"${ssh_args[@]}\"."]],"code":"# Wird von den VM-Skripten mit deren Argumenten eingelesen.\nusage() {\n    echo \"Aufruf: ${0##*/} [-i Schlüsseldatei] user@host\" >&2\n    exit 2\n}\n\nssh_args=()\nif [[ ${1:-} == -i ]]; then\n    [[ $# == 3 ]] || usage\n    if [[ ! -f $2 || ! -r $2 ]]; then\n        echo \"Schlüsseldatei nicht lesbar: $2\" >&2\n        exit 2\n    fi\n    key_path=$2\n    if [[ $key_path != /* ]]; then key_path=\"$PWD/$key_path\"; fi\n    ssh_args=(-i \"$key_path\")\n    shift 2\nfi\n[[ $# == 1 && -n ${1:-} && $1 != -* ]] || usage\nssh_args+=(-- \"$1\")\n","sha":"fdca7e39fe2ec6027a3671e7e69d60be1f124641"},{"name":"domain.bash","where":"Hilfsdatei · Gemeinsame Konfiguration","summary":"Definiert die zentrale Basisdomain für Setup, Deployment, Prüfung und Upgrade. Wird in den aufrufenden Skripten eingelesen.","blocks":[[1,2,"Eine gemeinsame Domain","Die Variable domain ist die gemeinsame Quelle für das Nginx-Routing, die Zertifikatspfade und den Deployment-Parameter PLESKITO_DOMAIN. Eine Änderung hier beeinflusst die beteiligten Skripte konsistent."],[3,6,"Domain-Eingabe begrenzen","Ein regulärer Ausdruck verlangt kleingeschriebene DNS-artige Labels und eine alphabetische Endung von 2–63 Zeichen; zusätzlich ist die Gesamtlänge auf 212 begrenzt. Das ist eine Format- und Längenprüfung, keine vollständige DNS-Validierung und kein Test auf Erreichbarkeit. Ungültige Werte beenden das aufrufende Skript mit Exitcode 2."]],"code":"# Gemeinsame Basisdomain für Setup, Deployment und Prüfung.\ndomain=pleskito.clip.ch\nif [[ ! $domain =~ ^([a-z0-9][a-z0-9-]*\\.)+[a-z]{2,63}$ || ${#domain} -gt 212 ]]; then\n    echo 'Ungültige Basisdomain.' >&2\n    exit 2\nfi\n","sha":"ae7216d23c2b18c6445f4dc69c3f52299e9b7e96"}]</script>
+<script>
+(function(){
+  'use strict';
+  const entries=JSON.parse(document.getElementById('script-data').textContent);
+  const get=id=>document.getElementById(id);
+  const tabs=get('script-tabs'), code=get('code-lines'), explanations=get('explanation-list');
+  const pageLinks=[...document.querySelectorAll('.doc-nav [data-page]')];
+  const pageNames=['architektur','ssh-tunnel','skripte'];
+  const tabButtons=[];
+  let currentScript=-1, blockButtons=[], explanationButtons=[];
+  function scrollWithin(container, element){
+    const top=container.getBoundingClientRect().top;
+    const rect=element.getBoundingClientRect();
+    if(rect.top<top || rect.bottom>top+container.clientHeight){
+      container.scrollTop += rect.top-top-7;
+    }
+  }
+  function selectBlock(index, from){
+    if(!blockButtons[index])return;
+    const [start,end]=entries[currentScript].blocks[index];
+    const range=start===end?'Zeile '+start:'Zeilen '+start+'–'+end;
+    get('selected-lines').textContent=range;
+    blockButtons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
+    explanationButtons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
+    if(from==='explanation')scrollWithin(code,blockButtons[index]);
+    if(from==='code')scrollWithin(explanations,explanationButtons[index]);
+  }
+  function renderScript(index){
+    if(index===currentScript)return;
+    const entry=entries[index];
+    if(!entry)return;
+    currentScript=index;
+    tabButtons.forEach((tab,i)=>{
+      tab.setAttribute('aria-selected',String(i===index));
+      tab.tabIndex=i===index?0:-1;
+    });
+    get('script-view').setAttribute('aria-labelledby',tabButtons[index].id);
+    get('script-where').textContent=entry.where;
+    get('script-name').textContent=entry.name;
+    get('script-summary').textContent=entry.summary;
+    get('script-source').href='https://github.com/redduc/pleskito/blob/main/scripts/'+entry.name;
+    const lines=entry.code.replace(/\n$/,'').split('\n');
+    get('script-count').textContent=lines.length+' Zeilen · '+entry.blocks.length+' Erklärungsblöcke';
+    code.replaceChildren(); explanations.replaceChildren(); blockButtons=[]; explanationButtons=[];
+    entry.blocks.forEach(([start,end,title,detail],i)=>{
+      const range=start===end?'Zeile '+start:'Zeilen '+start+'–'+end;
+      const block=document.createElement('button');
+      block.type='button';block.className='code-block';
+      block.setAttribute('aria-label',range+': '+title);block.setAttribute('aria-pressed','false');
+      for(let n=start;n<=end;n++){
+        const row=document.createElement('span');row.className='code-row'+(/^\s*#/.test(lines[n-1])?' comment':'');
+        const number=document.createElement('span');number.className='line-no';number.textContent=n;number.setAttribute('aria-hidden','true');
+        const value=document.createElement('code');value.textContent=lines[n-1]||'';
+        row.append(number,value);block.append(row);
+      }
+      block.addEventListener('click',()=>selectBlock(i,'code'));
+      const card=document.createElement('button');card.type='button';card.className='explanation-block';
+      card.setAttribute('aria-pressed','false');
+      const label=document.createElement('span');label.className='label';label.textContent=range;
+      const heading=document.createElement('strong');heading.textContent=title;
+      const explanation=document.createElement('span');explanation.className='block-text';explanation.textContent=detail;
+      card.append(label,heading,explanation);
+      card.addEventListener('click',()=>selectBlock(i,'explanation'));
+      code.append(block);explanations.append(card);
+      blockButtons.push(block);explanationButtons.push(card);
+    });
+    code.scrollTop=0;code.scrollLeft=0;explanations.scrollTop=0;
+    selectBlock(0,'initial');
+  }
+  function showPage(){
+    const [requested,name]=location.hash.slice(1).split('/');
+    const page=pageNames.includes(requested)?requested:'architektur';
+    pageNames.forEach(key=>get('doc-'+key).hidden=key!==page);
+    pageLinks.forEach(link=>{
+      if(link.dataset.page===page)link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    });
+    if(page==='skripte'){
+      const found=entries.findIndex(entry=>entry.name===name);
+      renderScript(found>=0?found:currentScript>=0?currentScript:0);
+    }
+  }
+  entries.forEach((entry,index)=>{
+    const tab=document.createElement('button');tab.type='button';tab.textContent=entry.name;tab.id='script-tab-'+index;
+    tab.setAttribute('role','tab');tab.setAttribute('aria-controls','script-view');tab.setAttribute('aria-selected','false');tab.tabIndex=-1;
+    function open(){location.hash='skripte/'+entry.name;renderScript(index);}
+    tab.addEventListener('click',open);
+    tab.addEventListener('keydown',event=>{
+      let next=index;
+      if(event.key==='ArrowRight')next=(index+1)%entries.length;
+      else if(event.key==='ArrowLeft')next=(index+entries.length-1)%entries.length;
+      else if(event.key==='Home')next=0;
+      else if(event.key==='End')next=entries.length-1;
+      else return;
+      event.preventDefault();tabButtons[next].click();tabButtons[next].focus();
+    });
+    tabs.append(tab);tabButtons.push(tab);
+  });
+  window.addEventListener('hashchange',showPage);
+  showPage();
+})();
+</script>
+
 </body>
 </html>
