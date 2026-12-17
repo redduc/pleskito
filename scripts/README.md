@@ -108,3 +108,35 @@ sudo certbot certonly --manual --preferred-challenges dns \
 Die angeforderten TXT-Werte unter `_acme-challenge.pleskito.clip.ch` bis zum Abschluss der Prüfung parallel stehen lassen. Anschliessend auf dem Mac `setup-vm.sh` erneut ausführen, damit Nginx das Zertifikat neu lädt und das Ablaufdatum aktualisiert. Mit `verify-vm.sh` die Weiterleitung und die TLS-Verbindung lokal auf der VM prüfen. Die externe Erreichbarkeit separat im Browser testen.
 
 Das Dashboard meldet beim Laden und Aktualisieren ab 30 Tagen Restlaufzeit eine Warnung. Der Certbot-Timer allein erneuert manuell validierte Zertifikate ohne Hook nicht.
+
+## Dashboard, Monitoring und Fail2ban
+
+Auf einer bestehenden Installation einmal das vollständige Upgrade ausführen. Das Administratorkonto und die TOTP-Konfiguration bleiben erhalten. Für dieses Upgrade eine bestehende SSH-Sitzung offen lassen, bis ein zweiter SSH-Login und die HTTPS-Anmeldung funktionieren. Port 8080 für den Tunnel des Upgrade-Skripts freihalten.
+
+Die Navigation führt zu Übersicht, Applikationen, Datenbanken, Speicher, Server, Sicherheit und Einstellungen. «Neue App» öffnet das Erstellformular. Die Ansicht «Server» zeigt CPU, RAM und Netzwerk für die letzten 15 oder 60 Minuten. Beim ersten Start baut sich der Verlauf mit den Messungen auf. Unter «Einstellungen» lässt sich die Aktualisierung im Browser ändern.
+
+Der systemd-Timer pleskito-monitor.timer startet alle 30 Sekunden das Python-Skript auf der VM. Es sammelt Messwerte des Hosts und der laufenden Pleskito-Container. PostgreSQL-Grössen, Volumes und die beschreibbare Docker-Schicht werden alle fünf Minuten neu erfasst. Die Schreibschicht enthält weder die gemeinsam genutzten Image-Schichten noch die separat gezählten Volumes. RAM pro Container stammt aus docker stats. 100 % CPU beim Container entsprechen einem logischen Kern, beim Host der gesamten CPU-Kapazität.
+
+Die Verwaltung liest die Datei /var/lib/pleskito-monitor/metrics.json über einen schreibgeschützten Mount. Der Zugriff über /api/metrics setzt eine gültige Sitzung voraus. Der Verlauf bleibt auf eine Stunde begrenzt. Nach einem Neustart beginnt er neu. Fehlende Messungen erscheinen als Strich, veraltete Daten erhalten eine Warnung.
+
+### Schutz bei Fehlanmeldungen
+
+| Fail2ban-Regel | Quelle | Schwelle in 10 Minuten | Sperre |
+|---|---|---|---|
+| sshd | Systemjournal des SSH-Dienstes | 5 Treffer | 15 Minuten auf dem SSH-Port |
+| pleskito | Öffentliche POST-Anfragen auf /api/auth mit 401 oder 429 | 7 Treffer | 10 Minuten auf TCP 443 |
+
+Bei einer HTTPS-Sperre sind für dieselbe Quell-IP auch die gehosteten HTTPS-Anwendungen betroffen. Bei einem gemeinsamen Internetzugang kann das mehrere Personen betreffen. Der SSH-Tunnel bleibt von der HTTPS-Regel ausgenommen. Das anwendungsinterne Limit gilt weiterhin. Das Setup geht von einem direkt erreichbaren Nginx aus. Vor einem vorgeschalteten Proxy muss die Ermittlung der Client-IP angepasst werden.
+
+Das separate Protokoll /var/log/nginx/pleskito-auth.log enthält Zeitpunkt, Quell-IP, Ereignis und Statuscode. Das Dashboard zeigt Zähler seit dem Start der jeweiligen Regel und höchstens 100 gesperrte IPs je Dienst.
+
+Prüfung auf der VM und gezielte Freigabe einer irrtümlichen Sperre mit der tatsächlichen Adresse anstelle der Beispiel-IP:
+
+```bash
+sudo fail2ban-client status sshd
+sudo fail2ban-client status pleskito
+sudo fail2ban-client set pleskito unbanip 192.0.2.10
+sudo journalctl -u pleskito-monitor.service -n 30 --no-pager
+```
+
+Die Auswertung der Messdaten lässt sich im Repo mit `python3 scripts/test-monitor.py` testen. Der Test arbeitet in einem temporären Verzeichnis und simuliert externe Dienste.

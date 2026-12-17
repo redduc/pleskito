@@ -136,6 +136,7 @@ test(
         ).on('error', reject),
       )
     assert.equal((await fetch(url + '/api/containers')).status, 401)
+    assert.equal((await fetch(url + '/api/metrics')).status, 401)
     assert.deepEqual(await lookup('', 'ready'), [403, undefined])
     const { secret, ticket } = await auth({ action: 'begin' })
     const password = randomBytes(16).toString('hex')

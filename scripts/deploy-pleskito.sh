@@ -41,6 +41,7 @@ trap rollback EXIT
 if $had_old; then docker stop "$previous"; fi
 docker run -d --name "$name" --label pleskito.role=admin --restart unless-stopped \
     --group-add "$(stat -c %g /etc/pleskito)" \
+    --mount type=bind,source=/var/lib/pleskito-monitor,target=/run/metrics,readonly \
     --mount type=bind,source=/etc/pleskito,target=/run/pleskito,readonly \
     --mount type=bind,source=/var/run/postgresql,target=/var/run/postgresql,readonly \
     --env "PLESKITO_DOMAIN=$2" --network pleskito-management --group-add "$socket_group" \

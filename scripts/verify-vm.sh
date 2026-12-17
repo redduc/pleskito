@@ -19,6 +19,10 @@ check() {
 check Docker docker info
 check Buildx docker buildx version
 check Nginx nginx -t
+check SSH-Schutz fail2ban-client status sshd
+check Login-Schutz fail2ban-client status pleskito
+check Monitoring systemctl is-active pleskito-monitor.timer
+check Messwerte python3 -c 'import json,time,sys; d=json.load(open("/var/lib/pleskito-monitor/metrics.json")); sys.exit(not (0<=time.time()-d["time"]<120 and all(d["jails"].values()) and d["containers"] is not None))'
 check PostgreSQL runuser -u postgres -- psql -X -d pleskito -c 'SELECT 1'
 check Certbot certbot --version
 check Certbot-Timer systemctl is-active certbot.timer

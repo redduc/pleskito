@@ -3,13 +3,14 @@ set -euo pipefail
 # Gemeinsame SSH-Argumente vor dem ersten Remote-Aufruf laden.
 source "$(dirname "$0")/ssh-args.bash"
 source "$(dirname "$0")/domain.bash"
+ssh "${ssh_args[@]}" 'sudo -n install -m 0755 /dev/stdin /usr/local/sbin/pleskito-monitor' < "$(dirname "$0")/monitor.py"
 ssh "${ssh_args[@]}" "sudo -n bash -se -- $domain" <<'REMOTE'
 set -uo pipefail
 source /etc/os-release
 [[ $ID == ubuntu ]] || { echo 'Ubuntu erforderlich' >&2; exit 1; }
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-apt-get install -y nginx postgresql certbot docker.io docker-buildx curl openssl
+apt-get install -y nginx postgresql certbot docker.io docker-buildx curl openssl fail2ban python3-systemd iptables
 docker buildx version
 systemctl enable --now docker nginx postgresql
 systemctl enable --now certbot.timer
@@ -96,6 +97,73 @@ UNIT
 systemctl daemon-reload
 systemctl enable --now pleskito-db.socket
 
+# Parse only the dedicated Nginx log of failed public logins.
+touch /var/log/nginx/pleskito-auth.log
+chmod 0640 /var/log/nginx/pleskito-auth.log
+cat >/etc/fail2ban/filter.d/pleskito.conf <<'FILTER'
+[Definition]
+failregex = ^\s*<HOST> pleskito-login (?:401|429)\s*$
+ignoreregex =
+FILTER
+ssh_port=$(sshd -T | awk '$1=="port"{print $2}' | paste -sd, -)
+[[ $ssh_port =~ ^[0-9]+(,[0-9]+)*$ ]]
+cat >/etc/fail2ban/jail.d/pleskito.local <<JAIL
+[sshd]
+enabled = true
+backend = systemd
+port = $ssh_port
+maxretry = 5
+findtime = 10m
+bantime = 15m
+
+[pleskito]
+enabled = true
+filter = pleskito
+port = 443
+backend = polling
+logpath = /var/log/nginx/pleskito-auth.log
+maxretry = 7
+findtime = 10m
+bantime = 10m
+JAIL
+fail2ban-client -t
+systemctl enable --now fail2ban
+for attempt in {1..10}; do
+    if fail2ban-client ping >/dev/null 2>&1; then break; fi
+    sleep 1
+done
+fail2ban-client reload
+
+install -d -m 0750 -o root -g pleskito-keys /var/lib/pleskito-monitor
+cat >/etc/systemd/system/pleskito-monitor.service <<'UNIT'
+[Unit]
+Description=Pleskito host metrics
+After=docker.service fail2ban.service postgresql.service
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/sbin/pleskito-monitor
+TimeoutStartSec=65
+Nice=10
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/pleskito-monitor
+NoNewPrivileges=true
+UNIT
+cat >/etc/systemd/system/pleskito-monitor.timer <<'UNIT'
+[Unit]
+Description=Collect Pleskito host metrics
+[Timer]
+OnBootSec=20s
+OnUnitActiveSec=30s
+AccuracySec=2s
+[Install]
+WantedBy=timers.target
+UNIT
+systemctl daemon-reload
+systemctl enable --now pleskito-monitor.timer
+systemctl start pleskito-monitor.service
+
 site=/etc/nginx/conf.d/pleskito.conf
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -125,6 +193,12 @@ elif [[ -f $site ]] && grep -q 'listen 443 ssl' "$site"; then
 fi
 
 cat > "$tmp/site" <<'NGINX'
+map "$request_method:$uri:$status" $pleskito_failed {
+    default 0;
+    "POST:/api/auth:401" 1;
+    "POST:/api/auth:429" 1;
+}
+log_format pleskito_auth '$time_iso8601 $remote_addr pleskito-login $status';
 server {
     listen 127.0.0.1:8080;
     server_name localhost;
@@ -156,6 +230,7 @@ server {
     ssl_certificate_key /etc/letsencrypt/live/BASE_DOMAIN/privkey.pem;
     ssl_protocols TLSv1.2 TLSv1.3;
     server_name BASE_DOMAIN;
+    access_log /var/log/nginx/pleskito-auth.log pleskito_auth if=$pleskito_failed;
     if ($host != BASE_DOMAIN) { return 404; }
     add_header X-Frame-Options DENY always;
     add_header X-Content-Type-Options nosniff always;
