@@ -118,6 +118,46 @@ button:focus-visible,a:focus-visible{outline:3px solid #7362d8;outline-offset:3p
 @media(max-width:850px){.tunnel-layout,.script-layout{grid-template-columns:1fr}.code-lines{max-height:460px}.explanation-list{max-height:460px}.doc-grid{grid-template-columns:1fr}.doc-nav a{font-size:14px;padding:8px 12px}}
 @media(max-width:520px){.doc-nav{margin-top:14px}.doc-nav a{padding:8px;font-size:13px}.tunnel-machine{padding:10px}.tunnel-nodes{gap:4px}.tunnel-node{padding:8px}.tunnel-node strong{font-size:12px}.tunnel-node small{font-size:11px}.tunnel-arrow{font-size:12px}.script-meta a{margin-left:0}.viewer-header{padding:10px}.code-block{font-size:12px}}
 
+
+/* Authenticator und Zwei-Faktor-Anmeldung */
+.auth-intro{margin:22px 0 18px}
+.auth-steps{list-style:none;counter-reset:auth-step;padding:0;margin:18px 0 0;display:grid;gap:13px}
+.auth-steps>li{counter-increment:auth-step;display:grid;grid-template-columns:32px minmax(0,1fr);align-items:start;gap:10px;padding:0}
+.auth-steps>li::before{content:counter(auth-step);display:grid;place-items:center;width:30px;height:30px;background:#f1eeff;color:#503bc5;border:1px solid #d6cef7;border-radius:9px;font-weight:750}
+.auth-steps strong{color:#182339;display:block;margin-bottom:3px}
+.auth-steps p{font-size:14px}
+.auth-params{display:grid;gap:0;margin:16px 0}
+.auth-params>div{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,1.3fr);padding:9px 0;border-bottom:1px solid #e2e7f0;gap:10px}
+.auth-params>div:last-child{border-bottom:0}
+.auth-params dt{color:#52617b;font-size:13px;margin:0}
+.auth-params dd{font-weight:650;margin:0;overflow-wrap:anywhere}
+.auth-compute{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 10px}
+.auth-lane{display:grid;gap:8px;min-width:0;background:#f2f5fc;border:1px dashed #9eafcb;border-radius:14px;padding:14px}
+.auth-lane .label{margin-bottom:4px}
+.auth-lane .auth-value{border:1px solid #d7dfed;background:white;border-radius:10px;min-width:0;padding:11px;text-align:center;overflow-wrap:anywhere}
+.auth-value strong{display:block;font-size:14px}
+.auth-value small{display:block;color:#52617b;font-size:12px}
+.auth-flow-arrow{text-align:center;color:#503bc5;font-weight:bold;line-height:1}
+.auth-formula{font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;text-align:center;background:#eef0f9;padding:13px;border-radius:10px;color:#40378a}
+.auth-matched{text-align:center;margin:12px 0 0;padding:13px;border:1px solid #b8d9d3;background:#eef6f6;color:#245e5e;border-radius:10px;font-weight:700}
+.auth-timeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:15px 0}
+.auth-window{background:#f2f5fc;border:1px solid #dbe1ed;border-radius:10px;padding:11px 8px;min-width:0;text-align:center;overflow-wrap:anywhere}
+.auth-window.active{background:#f1eeff;border-color:#7362d8;color:#40378a}
+.auth-window strong{display:block;font-size:15px}.auth-window small{display:block;color:#52617b;font-size:12px}
+.auth-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.auth-detail-grid>div{padding:14px;border:1px solid #dbe1ed;border-radius:12px;background:#fbfcff;min-width:0}
+.auth-detail-grid h3{font-size:16px!important}
+.auth-detail-grid p{font-size:14px}
+.auth-source{margin-top:12px;font-size:13px}
+.auth-tech details{margin:10px 0;border:1px solid #dbe1ed;border-radius:11px;padding:12px 15px}
+.auth-tech details summary{cursor:pointer;font-weight:650;color:#40378a}
+.auth-tech details summary:focus-visible{outline:3px solid #7362d8;outline-offset:3px}
+.auth-tech details p{margin-top:10px}
+.auth-tech .command{margin-bottom:0}
+.auth-flow-note{font-size:13px;margin-top:12px}
+@media(max-width:850px){.auth-detail-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.auth-compute{gap:6px}.auth-lane{padding:8px}.auth-lane .auth-value{padding:7px}.auth-window{padding:8px 5px}.auth-value strong{font-size:12px}.auth-value small{font-size:11px}}
+
 </style>
 </head>
 <body>
@@ -127,6 +167,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #7362d8;outline-offset:3p
   <a href="#architektur" data-page="architektur" aria-current="page">Architektur</a>
   <a href="#ssh-tunnel" data-page="ssh-tunnel">SSH-Tunnel</a>
   <a href="#skripte" data-page="skripte">Installationsskripte</a>
+  <a href="#authenticator" data-page="authenticator">Authenticator &amp; 2FA</a>
 </nav>
 <section class="doc-page" id="doc-architektur">
 <h1>Vom Image zur laufenden App</h1>
@@ -212,7 +253,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #7362d8;outline-offset:3p
       <ol>
         <li>Der Tunnel bleibt im Terminal geöffnet. Im Browser <a href="http://127.0.0.1:8080" target="_blank" rel="noopener">http://127.0.0.1:8080</a> aufrufen.</li>
         <li>Den TOTP-Schlüssel in eine Authenticator-App übernehmen, ein Passwort mit mindestens 14 Zeichen und den aktuellen Code eingeben.</li>
-        <li>Die acht Wiederherstellungscodes getrennt vom Passwort sichern.</li>
+        <li>Die acht Wiederherstellungscodes getrennt vom Passwort sichern. <a href="#authenticator">Authenticator-Einrichtung im Detail.</a></li>
         <li>Bei gültigem TLS-Zertifikat ist anschliessend auch die Anmeldung über die HTTPS-Basisdomain möglich. Mit Ctrl+C den Tunnel schliessen; die App läuft auf der VM weiter.</li>
       </ol>
     </div>
@@ -230,6 +271,155 @@ button:focus-visible,a:focus-visible{outline:3px solid #7362d8;outline-offset:3p
   </div>
 </div>
 </section>
+
+<section class="doc-page" id="doc-authenticator" hidden>
+<h1>Authenticator &amp; Zwei-Faktor-Anmeldung</h1>
+<p>Pleskito kombiniert dein Passwort (Wissen) mit einem zeitbasierten Einmalcode aus deiner Authenticator-App (Besitz des gemeinsamen geheimen Schlüssels). Die App erzeugt den Code lokal; sie benötigt keine Verbindung zur Pleskito-VM.</p>
+<div class="tunnel-layout auth-intro">
+  <div class="panel">
+    <h2>Authenticator einrichten</h2>
+    <ol class="auth-steps">
+      <li><div><strong>Verwaltung über den SSH-Tunnel öffnen</strong><p>Den <a href="#ssh-tunnel">SSH-Tunnel</a> starten und <a href="http://127.0.0.1:8080" target="_blank" rel="noopener">http://127.0.0.1:8080</a> im Browser aufrufen. Bei einem noch nicht eingerichteten Administratorkonto erscheint «Konto einrichten». Wähle «Einrichtung starten».</p></div></li>
+      <li><div><strong>In der Authenticator-App ein Konto hinzufügen</strong><p>Öffne eine TOTP-kompatible App, z. B. Google Authenticator, Microsoft Authenticator oder Aegis. Wähle die manuelle Einrichtung bzw. die Eingabe eines Einrichtungsschlüssels (Bezeichnung je nach App unterschiedlich). Pleskito zeigt einen Base32-Schlüssel an, derzeit keinen QR-Code.</p></div></li>
+      <li><div><strong>Schlüssel und Einstellungen übernehmen</strong><p>Gib deinem Eintrag den Namen Pleskito und übertrage den von der Verwaltungsapp angezeigten Schlüssel. Wähle zeitbasiert (TOTP), nicht zählerbasiert (HOTP). Die App zeigt danach den aktuellen sechsstelligen Code.</p></div></li>
+      <li><div><strong>Konto aktivieren</strong><p>Lege im Browser ein Passwort mit mindestens 14 Zeichen fest. Gib den aktuellen sechsstelligen Code ein und klicke auf «Konto aktivieren». Der Einrichtungsschritt ist zehn Minuten gültig. War er abgelaufen, starte die Einrichtung neu und übernimm den neu angezeigten Schlüssel.</p></div></li>
+      <li><div><strong>Wiederherstellungscodes sichern</strong><p>Speichere die acht einmalig angezeigten Codes sicher und getrennt vom Passwort. Bestätige «Codes gesichert · Weiter». Ist ein gültiges TLS-Zertifikat eingerichtet, kannst du dich anschliessend auch über die HTTPS-Basisdomain anmelden.</p></div></li>
+    </ol>
+  </div>
+  <div class="panel">
+    <h2>Einstellungen in der App</h2>
+    <dl class="auth-params">
+      <div><dt>Kontoname</dt><dd>Pleskito</dd></div>
+      <div><dt>Schlüssel</dt><dd>Base32 aus der Verwaltungsapp</dd></div>
+      <div><dt>Typ</dt><dd>TOTP · zeitbasiert</dd></div>
+      <div><dt>Algorithmus</dt><dd>HMAC-SHA-1</dd></div>
+      <div><dt>Code-Länge</dt><dd>6 Stellen</dd></div>
+      <div><dt>Intervall</dt><dd>30 Sekunden</dd></div>
+    </dl>
+    <p>Die letzten drei Werte entsprechen den Standardwerten der verwendeten OTPAuth-Bibliothek. Manche Apps bieten dafür keine gesonderten Einstellungen an.</p>
+    <div class="note doc-note"><strong>Wichtig:</strong> Den Einrichtungsschlüssel nicht per E-Mail, Chat oder Screenshot weitergeben. Wer diesen Schlüssel besitzt, kann selbst passende Codes erzeugen. Aktiviere die automatische Uhrzeit auf dem Smartphone.</div>
+    <p class="auth-flow-note">Ist dein Konto bereits eingerichtet, erscheint «Anmelden» statt «Konto einrichten». Die obigen Schritte sind für die Ersteinrichtung, nicht für einen nachträglichen Wechsel des Authenticator-Schlüssels bestimmt.</p>
+  </div>
+</div>
+
+<div class="doc-stack">
+  <div class="panel map">
+    <h2>Wie TOTP funktioniert</h2>
+    <p style="margin-top:8px"><strong>TOTP</strong> steht für Time-based One-Time Password. Bei der Einrichtung erzeugt Pleskito einen zufälligen geheimen Schlüssel mit 20 Bytes (160 Bit) und zeigt ihn als Base32-Zeichenfolge an. Base32 ist nur eine Darstellung, keine Verschlüsselung. Smartphone und Server besitzen nach der Einrichtung denselben Schlüssel.</p>
+    <div class="auth-compute" aria-label="Authentifizierung durch unabhängige Berechnung aus demselben Geheimnis und derselben Zeitscheibe">
+      <div class="auth-lane">
+        <div class="label">Smartphone · Authenticator</div>
+        <div class="auth-value"><strong>Gemeinsamer geheimer Schlüssel K</strong><small>In der Authenticator-App gespeichert</small></div>
+        <div class="auth-flow-arrow" aria-hidden="true">+</div>
+        <div class="auth-value"><strong>Aktuelle Unix-Zeit</strong><small>Zeitschritt T = floor(Zeit / 30)</small></div>
+        <div class="auth-flow-arrow" aria-hidden="true">↓</div>
+        <div class="auth-value"><strong>TOTP(K, T)</strong><small>Berechnet sechsstelligen Code</small></div>
+        <div class="auth-flow-arrow" aria-hidden="true">↓</div>
+        <div class="auth-value"><strong>Du liest den Code ab</strong><small>und gibst ihn im Browser ein</small></div>
+      </div>
+      <div class="auth-lane">
+        <div class="label">VM · Next.js / OTPAuth</div>
+        <div class="auth-value"><strong>Derselbe geheime Schlüssel K</strong><small>In PostgreSQL verschlüsselt gespeichert</small></div>
+        <div class="auth-flow-arrow" aria-hidden="true">+</div>
+        <div class="auth-value"><strong>Aktuelle Unix-Zeit</strong><small>Zeitschritt T = floor(Zeit / 30)</small></div>
+        <div class="auth-flow-arrow" aria-hidden="true">↓</div>
+        <div class="auth-value"><strong>TOTP(K, T)</strong><small>Berechnet die erwarteten Codes</small></div>
+        <div class="auth-flow-arrow" aria-hidden="true">↓</div>
+        <div class="auth-value"><strong>Server prüft deine Eingabe</strong><small>und akzeptiert einen neuen gültigen Zeitschritt</small></div>
+      </div>
+    </div>
+    <div class="auth-formula">T = floor(Unix-Zeit in Sekunden / 30)<br>TOTP = HOTP(K, T) · 6-stelliger Code</div>
+    <p class="auth-flow-note">HOTP verwendet den HMAC-SHA-1 des Schlüssels K und des als 8-Byte-Zähler dargestellten Zeitschritts T. Aus dem HMAC-Ergebnis wird durch dynamisches Truncation ein 31-Bit-Wert abgeleitet; modulo 1'000'000 und bei Bedarf führende Nullen ergeben die sechs Ziffern. Weil beide denselben Schlüssel und dieselbe Zeitscheibe verwenden, berechnen sie unabhängig dieselbe Zahl.</p>
+    <div class="auth-matched">Kein SMS-Versand, keine Push-Anfrage und keine direkte Verbindung zum Smartphone nötig.</div>
+    <h3 style="margin-top:22px">Warum stimmen die Codes trotz kleiner Zeitabweichungen überein?</h3>
+    <div class="auth-timeline" aria-label="Akzeptiertes TOTP-Suchfenster: vorheriger, aktueller und nächster Zeitschritt">
+      <div class="auth-window"><strong>T − 1</strong><small>vorherige 30 s</small></div>
+      <div class="auth-window active"><strong>T</strong><small>aktuelle 30 s</small></div>
+      <div class="auth-window"><strong>T + 1</strong><small>nächste 30 s</small></div>
+    </div>
+    <p>OTPAuth prüft mit <code>window: 1</code> den vorherigen, aktuellen und nächsten Zeitschritt. Der Server merkt sich in <code>last_step</code>, welcher Schritt zuletzt verwendet wurde, und akzeptiert bei der Anmeldung nur einen neueren Schritt. So lässt sich derselbe gültige Zeitschritt nicht wiederholt für Anmeldungen verwenden. Die Wiederherstellungscodes sind ein separater Einmalmechanismus.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Was passiert bei der Einrichtung auf der VM?</h2>
+    <div class="auth-detail-grid">
+      <div><h3>1 · Einrichtungsticket</h3><p><code>POST /api/auth</code> mit <code>action: "begin"</code> erzeugt das Geheimnis. Pleskito gibt den Schlüssel und ein mittels AES-GCM verschlüsseltes und authentifiziertes Ticket an den Browser zurück. Das Ticket enthält das Geheimnis und eine Ablaufzeit von zehn Minuten. Ohne bestehendes Konto ist die Einrichtung nur lokal über die Verwaltungsadresse möglich.</p></div>
+      <div><h3>2 · Nachweis des zweiten Faktors</h3><p>Mit <code>action: "enroll"</code> sendet der Browser Ticket, Passwort und Code an Next.js. Der Server öffnet und prüft das Ticket, prüft den TOTP-Code und legt erst dann das Administratorkonto in PostgreSQL an. Die SSH-Verbindung bzw. der lokale Zugriff schützt den Einrichtungsweg.</p></div>
+      <div><h3>3 · Sichere Speicherung</h3><p>Argon2id erzeugt aus dem Passwort und einem zufälligen 16-Byte-Salt einen Passwort-Hash (64 MiB Speicher, 3 Durchläufe). Der TOTP-Schlüssel muss später wieder lesbar sein und wird deshalb mit AES-256-GCM verschlüsselt, nicht gehasht. Der Verschlüsselungsschlüssel liegt auf dem Host in <code>/etc/pleskito/key</code> und ist in den Admin-Container eingebunden.</p></div>
+      <div><h3>4 · Wiederherstellung und Sitzung</h3><p>Der Server erzeugt acht zufällige 24-stellige Hex-Wiederherstellungscodes und speichert nur ihre SHA-256-Hashes. Der Browser zeigt sie einmal an. Gleichzeitig erzeugt Pleskito die erste acht Stunden gültige Sitzung: Das Zufallstoken liegt im Cookie, sein Hash in PostgreSQL.</p></div>
+    </div>
+  </div>
+  
+  <div class="panel">
+    <h2>Jede weitere Anmeldung</h2>
+    <ol class="auth-steps">
+      <li><div><strong>Passwort prüfen</strong><p>Next.js berechnet den Argon2id-Hash mit dem gespeicherten Salt erneut und vergleicht ihn sicher mit dem gespeicherten Hash.</p></div></li>
+      <li><div><strong>Authenticator-Code prüfen</strong><p>Der Server entschlüsselt das TOTP-Geheimnis und prüft Eingabe, Zeitfenster und zuletzt verwendeten Zeitschritt. Alternativ kann genau ein noch unbenutzter Wiederherstellungscode zusammen mit dem Passwort eingesetzt werden.</p></div></li>
+      <li><div><strong>Sitzung ausstellen</strong><p>Erst nach erfolgreicher Prüfung beider Faktoren wird ein neues zufälliges Sitzungstoken ausgegeben. Die öffentliche Sitzung nutzt das Cookie <code>__Host-pleskito</code> mit Secure, HttpOnly und SameSite=Strict. Für den lokalen HTTP-Zugriff über den Tunnel gibt es das separate Cookie <code>pleskitoLocal</code> ohne Secure-Flag, aber mit HttpOnly und SameSite=Strict.</p></div></li>
+    </ol>
+    <div class="note doc-note"><strong>Schutz vor vielen Anmeldeversuchen:</strong> Nach sechs fehlgeschlagenen Versuchen der gleichen Quelle innerhalb des zehnminütigen Fensters antwortet der nächste Anmeldeversuch mit HTTP 429. Lokal werden die Versuche gemeinsam gezählt; öffentlich verwendet Pleskito die von Nginx gesetzte Client-IP. Eine erfolgreiche Anmeldung löscht den Zähler der Quelle.</div>
+  </div>
+  
+  <div class="panel auth-tech">
+    <h2>Blick in den Code</h2>
+    <p style="margin-top:8px">Klicke einen Abschnitt an, um den entsprechenden Ausschnitt der Implementierung und seine Bedeutung zu sehen.</p>
+    <details>
+      <summary>Geheimnis erzeugen und Einrichtungsticket ausstellen · access.ts</summary>
+      <pre class="command"><code>if (!account &amp;&amp; data.action === 'begin') {
+  const secret = new Secret({ size: 20 }).base32
+  return reply({
+    secret,
+    ticket: seal(
+      JSON.stringify({ secret, expires: Date.now() + 600000 }),
+      'setup',
+    ),
+  })
+}</code></pre>
+      <p><code>Secret</code> erzeugt den zufälligen geheimen Schlüssel. <code>seal</code> verschlüsselt und authentifiziert das Ticket im Kontext 'setup'. Das Ticket darf nur bis zur Ablaufzeit zur Einrichtung verwendet werden.</p>
+    </details>
+    <details>
+      <summary>Einmalcode prüfen und Wiederverwendung verhindern · access.ts</summary>
+      <pre class="command"><code>const otp = new TOTP({ secret: open(account.factor, 'totp') })
+const timestamp = Date.now()
+const delta = otp.validate({ token: code, window: 1, timestamp })
+const step = Math.floor(timestamp / 30000) + (delta ?? 0)
+if (delta !== null &amp;&amp; step &gt; Number(account.last_step))
+  await c.query('UPDATE administrator SET last_step=$1', [step])</code></pre>
+      <p><code>delta</code> ist der Abstand zur aktuellen Zeitscheibe (-1, 0 oder +1, falls gültig; sonst null). Pleskito speichert den akzeptierten Schritt und verlangt beim Login einen neueren. Der anschliessende Alternativzweig prüft einen Wiederherstellungscode.</p>
+    </details>
+    <details>
+      <summary>Session-Token und Cookie · access.ts</summary>
+      <pre class="command"><code>const session = randomBytes(32).toString('hex')
+await c.query("INSERT INTO sessions VALUES($1,now()+interval '8 hours')", [
+  hash(session),
+])
+const result = reply({ recovery })
+result.cookies.set(cookie, session, { ...options, maxAge: 28800 })</code></pre>
+      <p>Das 32-Byte-Zufallstoken erlaubt spätere Anfragen ohne erneute Eingabe des Authenticator-Codes. Die Anmeldedaten selbst stehen nicht im Cookie. Der Server prüft den Hash und das Ablaufdatum; beim Abmelden wird die Sitzung gelöscht.</p>
+    </details>
+    <div class="links">
+      <a href="https://github.com/redduc/pleskito/blob/main/admin/app/login.tsx" target="_blank" rel="noopener">Login-Oberfläche ↗</a>
+      <a href="https://github.com/redduc/pleskito/blob/main/admin/app/access.ts" target="_blank" rel="noopener">Authentisierungslogik ↗</a>
+      <a href="https://github.com/redduc/pleskito/blob/main/admin/app/store.ts" target="_blank" rel="noopener">Speicherung und Kryptografie ↗</a>
+      <a href="https://github.com/redduc/pleskito/blob/main/docs/architektur/ADR-012-authentisierung.md" target="_blank" rel="noopener">ADR-012 ↗</a>
+    </div>
+  </div>
+
+  <div class="doc-grid">
+    <div class="panel">
+      <h2>Wenn der Code nicht gültig ist</h2>
+      <p style="margin-top:10px">Prüfe, ob deine App auf TOTP (nicht HOTP) konfiguriert ist, der Einrichtungsschlüssel korrekt übernommen wurde und beim Smartphone sowie auf der VM die Systemzeit stimmt. Falls ein Code bereits erfolgreich eingesetzt wurde, warte auf die nächste Zeitscheibe.</p>
+      <p>Bei verlorener Authenticator-App kannst du mit deinem Passwort und einem unbenutzten Wiederherstellungscode auf das Konto zugreifen. Jeder Wiederherstellungscode kann nur einmal verwendet werden. Einen Schlüsselwechsel oder eine neue Code-Liste bietet die aktuelle Oberfläche nicht an.</p>
+    </div>
+    <div class="panel">
+      <h2>Grenzen und Datensicherung</h2>
+      <p style="margin-top:10px">TOTP schützt vor einer Anmeldung nur mit dem Passwort, aber nicht zuverlässig vor Phishing. Gib Codes nur auf der vertrauenswürdigen Pleskito-Adresse ein. Sichere die Verwaltungsdatenbank und den Host-Schlüssel getrennt und geschützt, damit die verschlüsselten TOTP-Daten im Wiederherstellungsfall nutzbar bleiben.</p>
+      <p class="auth-flow-note">Technischer Standard: <a href="https://www.rfc-editor.org/rfc/rfc6238" target="_blank" rel="noopener">RFC 6238 (TOTP)</a>, <a href="https://www.rfc-editor.org/rfc/rfc4226" target="_blank" rel="noopener">RFC 4226 (HOTP)</a>; Bibliothek: <a href="https://github.com/hectorm/otpauth" target="_blank" rel="noopener">OTPAuth</a> (im Repo 9.6.0).</p>
+    </div>
+  </div>
+</div>
+</section>
+
 <section class="doc-page" id="doc-skripte" hidden>
 <h1>Die Installationsskripte</h1>
 <p>Alle Bash-Dateien aus <code>scripts/</code> im aktuellen Repo-Stand, inklusive der mit <code>source</code> eingelesenen Hilfsdateien. Wähle eine Datei im Tab, dann einen farblich markierten Codeblock oder die Erklärung rechts; beide Ansichten bleiben miteinander verbunden.</p>
@@ -338,7 +528,7 @@ showRoute(0)
   const get=id=>document.getElementById(id);
   const tabs=get('script-tabs'), code=get('code-lines'), explanations=get('explanation-list');
   const pageLinks=[...document.querySelectorAll('.doc-nav [data-page]')];
-  const pageNames=['architektur','ssh-tunnel','skripte'];
+  const pageNames=['architektur','ssh-tunnel','skripte','authenticator'];
   const tabButtons=[];
   let currentScript=-1, blockButtons=[], explanationButtons=[];
   function scrollWithin(container, element){
